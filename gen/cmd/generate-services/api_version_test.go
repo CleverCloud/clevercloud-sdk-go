@@ -1,0 +1,26 @@
+package main
+
+import "testing"
+
+func TestResolveAPIVersion(t *testing.T) {
+	for name, tc := range map[string]struct {
+		info, want string
+		wantErr    bool
+	}{
+		"a date":        {info: "2026-11-12", want: "2026-11-12"},
+		"semver":        {info: "0.1.0", wantErr: true},
+		"missing":       {wantErr: true},
+		"date and time": {info: "2026-11-12T00:00:00Z", wantErr: true},
+		"not padded":    {info: "2026-1-5", wantErr: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got, err := resolveAPIVersion(tc.info)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("error = %v, want an error: %v", err, tc.wantErr)
+			}
+			if got != tc.want {
+				t.Errorf("date = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}

@@ -64,7 +64,8 @@ generate-services:
 	go run \
 		./cmd/generate-services/main.go \
 		--spec $(OPENAPI) \
-		--output ../services
+		--output ../services \
+		--api-version-output ../internal/apiversion/apiversion.go
 
 .PHONY: generate-builder
 generate-builder:
@@ -106,7 +107,7 @@ check-sdk:
 .PHONY: test-generators
 test-generators:
 	@echo "🧪 Running generator tests..."
-	@go test ./internal/...
+	@go test ./...
 
 .PHONY: test-sdk
 test-sdk:
