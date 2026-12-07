@@ -64,7 +64,6 @@ func main() {
 	var (
 		specFile         = flag.String("spec", "openapi.json", "Path to OpenAPI specification file")
 		outputDir        = flag.String("output", "services", "Output directory for generated services")
-		apiVersion       = flag.String("api-version", "", "Date (YYYY-MM-DD) sent as the "+apiVersionHeader+" header, instead of the info.version of the document")
 		apiVersionOutput = flag.String("api-version-output", "", "File holding the API version constants (internal/apiversion), not written when empty")
 	)
 	flag.Parse()
@@ -91,7 +90,7 @@ func main() {
 	// without the date it sends.
 	date := ""
 	if *apiVersionOutput != "" || slices.ContainsFunc(operations, func(op ServiceOperation) bool { return op.APIVersioned }) {
-		if date, err = resolveAPIVersion(*apiVersion, document.Info.Version); err != nil {
+		if date, err = resolveAPIVersion(document.Info.Version); err != nil {
 			log.Fatal(err)
 		}
 	}
@@ -121,18 +120,14 @@ const apiVersionHeader = "Clever-API-Version"
 
 const apiVersionPackage = "go.clever-cloud.dev/sdk/internal/apiversion"
 
-// resolveAPIVersion returns the date the SDK sends: the override when set, the
-// info.version of the document otherwise, which the API sets to the version the
-// document describes. It must be a YYYY-MM-DD date, the format of the header.
-func resolveAPIVersion(override, infoVersion string) (string, error) {
-	date, source := infoVersion, "info.version of the document"
-	if override != "" {
-		date, source = override, "--api-version"
+// resolveAPIVersion returns the date the SDK sends: the info.version of the document,
+// which the API sets to the API version the document describes. It must be a
+// YYYY-MM-DD date, the format of the header.
+func resolveAPIVersion(infoVersion string) (string, error) {
+	if _, err := time.Parse(time.DateOnly, infoVersion); err != nil {
+		return "", fmt.Errorf("the info.version of the document, %q, is not a YYYY-MM-DD date: the API version cannot be generated from it", infoVersion)
 	}
-	if _, err := time.Parse(time.DateOnly, date); err != nil {
-		return "", fmt.Errorf("the API version is the %s, %q, which is not a YYYY-MM-DD date: pass one with --api-version (API_VERSION in the Makefile)", source, date)
-	}
-	return date, nil
+	return infoVersion, nil
 }
 
 // generateAPIVersion writes the date the SDK is generated against. It is internal:
