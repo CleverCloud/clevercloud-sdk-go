@@ -5,6 +5,7 @@ package network_group
 import (
 	"context"
 	client "go.clever-cloud.dev/client"
+	apiversion "go.clever-cloud.dev/sdk/internal/apiversion"
 	utils "go.clever-cloud.dev/sdk/internal/utils"
 	models "go.clever-cloud.dev/sdk/models"
 	attribute "go.opentelemetry.io/otel/attribute"
@@ -44,7 +45,7 @@ func GetNetworkGroupWireguardConfigurationPresignedURL(ctx context.Context, c *c
 	path := utils.Path("/v4/networkgroups/organisations/%s/networkgroups/%s/peers/%s/wireguard/configuration/presigned-url", ownerId, networkGroupId, peerId)
 
 	// Make API call
-	response := client.Get[models.PresignedURL](ctx, c, path)
+	response := client.Get[models.PresignedURL](ctx, c, path, client.WithRequestHeader(apiversion.Header, apiversion.Date))
 
 	if response.HasError() {
 		span.RecordError(response.Error())

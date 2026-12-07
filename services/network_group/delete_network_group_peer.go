@@ -5,6 +5,7 @@ package network_group
 import (
 	"context"
 	client "go.clever-cloud.dev/client"
+	apiversion "go.clever-cloud.dev/sdk/internal/apiversion"
 	utils "go.clever-cloud.dev/sdk/internal/utils"
 	attribute "go.opentelemetry.io/otel/attribute"
 	trace "go.opentelemetry.io/otel/trace"
@@ -43,7 +44,7 @@ func DeleteNetworkGroupPeer(ctx context.Context, c *client.Client, tracer trace.
 	path := utils.Path("/v4/networkgroups/organisations/%s/networkgroups/%s/peers/%s", ownerId, networkGroupId, peerId)
 
 	// Make API call
-	response := client.Delete[client.Nothing](ctx, c, path)
+	response := client.Delete[client.Nothing](ctx, c, path, client.WithRequestHeader(apiversion.Header, apiversion.Date))
 
 	if response.HasError() {
 		span.RecordError(response.Error())

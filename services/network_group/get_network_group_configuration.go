@@ -5,6 +5,7 @@ package network_group
 import (
 	"context"
 	client "go.clever-cloud.dev/client"
+	apiversion "go.clever-cloud.dev/sdk/internal/apiversion"
 	utils "go.clever-cloud.dev/sdk/internal/utils"
 	models "go.clever-cloud.dev/sdk/models"
 	trace "go.opentelemetry.io/otel/trace"
@@ -40,7 +41,7 @@ func GetNetworkGroupConfiguration(ctx context.Context, c *client.Client, tracer 
 	path := utils.Path("/networkgroup/configuration")
 
 	// Make API call
-	response := client.Get[models.NetworkGroupsConfiguration](ctx, c, path)
+	response := client.Get[models.NetworkGroupsConfiguration](ctx, c, path, client.WithRequestHeader(apiversion.Header, apiversion.Date))
 
 	if response.HasError() {
 		span.RecordError(response.Error())

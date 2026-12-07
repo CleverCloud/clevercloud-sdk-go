@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	client "go.clever-cloud.dev/client"
+	apiversion "go.clever-cloud.dev/sdk/internal/apiversion"
 	utils "go.clever-cloud.dev/sdk/internal/utils"
 	models "go.clever-cloud.dev/sdk/models"
 	attribute "go.opentelemetry.io/otel/attribute"
@@ -50,7 +51,7 @@ func SearchNetworkGroup(ctx context.Context, c *client.Client, tracer trace.Trac
 	}
 
 	// Make API call
-	response := client.Get[[]models.NetworkGroupComponent](ctx, c, path)
+	response := client.Get[[]models.NetworkGroupComponent](ctx, c, path, client.WithRequestHeader(apiversion.Header, apiversion.Date))
 
 	if response.HasError() {
 		span.RecordError(response.Error())

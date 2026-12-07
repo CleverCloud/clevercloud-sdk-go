@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	client "go.clever-cloud.dev/client"
+	apiversion "go.clever-cloud.dev/sdk/internal/apiversion"
 	utils "go.clever-cloud.dev/sdk/internal/utils"
 	attribute "go.opentelemetry.io/otel/attribute"
 	trace "go.opentelemetry.io/otel/trace"
@@ -51,7 +52,7 @@ func GetNetworkGroupWireguardConfiguration(ctx context.Context, c *client.Client
 	}
 
 	// Make API call
-	response := client.Get[client.PlainTextString](ctx, c, path)
+	response := client.Get[client.PlainTextString](ctx, c, path, client.WithRequestHeader(apiversion.Header, apiversion.Date))
 
 	if response.HasError() {
 		span.RecordError(response.Error())

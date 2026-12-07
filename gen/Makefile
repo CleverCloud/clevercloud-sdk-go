@@ -8,6 +8,10 @@
 OPENAPI_URL ?= https://api.clever-cloud.com/openapi.json
 OPENAPI ?= openapi.json
 
+# The API version the SDK is generated against, sent as the Clever-API-Version header
+# by the operations that read it: the generation date unless set.
+API_VERSION ?= $(shell date -u +%F)
+
 .PHONY: help
 help:
 	@echo "Clever Cloud SDK - Code Generation"
@@ -64,7 +68,9 @@ generate-services:
 	go run \
 		./cmd/generate-services/main.go \
 		--spec $(OPENAPI) \
-		--output ../services
+		--output ../services \
+		--api-version $(API_VERSION) \
+		--api-version-output ../internal/apiversion/apiversion.go
 
 .PHONY: generate-builder
 generate-builder:
