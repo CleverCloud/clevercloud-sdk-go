@@ -6,7 +6,7 @@ package apiversion
 // Header is the header carrying the API version on the operations that read it.
 const Header = "Clever-API-Version"
 
-// Date is the API version: the date the SDK was generated against. A versioned
+// Date is the API version: the info.version of the document the SDK was generated from. A versioned
 // operation answers the behaviour in force on that date, so a breaking change of the
 // API reaches the SDK only with a regeneration, along with the models it needs.
 const Date = "2026-11-27"

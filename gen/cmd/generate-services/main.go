@@ -6,6 +6,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -63,14 +64,10 @@ func main() {
 	var (
 		specFile         = flag.String("spec", "openapi.json", "Path to OpenAPI specification file")
 		outputDir        = flag.String("output", "services", "Output directory for generated services")
-		apiVersion       = flag.String("api-version", time.Now().UTC().Format(time.DateOnly), "Date (YYYY-MM-DD) the SDK is generated against, sent as the "+apiVersionHeader+" header")
+		apiVersion       = flag.String("api-version", "", "Date (YYYY-MM-DD) sent as the "+apiVersionHeader+" header, instead of the info.version of the document")
 		apiVersionOutput = flag.String("api-version-output", "", "File holding the API version constants (internal/apiversion), not written when empty")
 	)
 	flag.Parse()
-
-	if _, err := time.Parse(time.DateOnly, *apiVersion); err != nil {
-		log.Fatalf("--api-version %q is not a YYYY-MM-DD date: %v", *apiVersion, err)
-	}
 
 	if *specFile == "" {
 		log.Fatal("Please provide -spec flag with path to OpenAPI specification")
@@ -90,6 +87,15 @@ func main() {
 		return
 	}
 
+	// Resolved before writing anything: a versioned operation cannot be generated
+	// without the date it sends.
+	date := ""
+	if *apiVersionOutput != "" || slices.ContainsFunc(operations, func(op ServiceOperation) bool { return op.APIVersioned }) {
+		if date, err = resolveAPIVersion(*apiVersion, document.Info.Version); err != nil {
+			log.Fatal(err)
+		}
+	}
+
 	// Group operations by package (x-service)
 	packages := groupOperationsByPackage(operations)
 
@@ -101,7 +107,7 @@ func main() {
 	}
 
 	if *apiVersionOutput != "" {
-		if err := generateAPIVersion(*apiVersionOutput, *apiVersion); err != nil {
+		if err := generateAPIVersion(*apiVersionOutput, date); err != nil {
 			log.Fatalf("Failed to generate the API version: %v", err)
 		}
 	}
@@ -115,6 +121,20 @@ const apiVersionHeader = "Clever-API-Version"
 
 const apiVersionPackage = "go.clever-cloud.dev/sdk/internal/apiversion"
 
+// resolveAPIVersion returns the date the SDK sends: the override when set, the
+// info.version of the document otherwise, which the API sets to the version the
+// document describes. It must be a YYYY-MM-DD date, the format of the header.
+func resolveAPIVersion(override, infoVersion string) (string, error) {
+	date, source := infoVersion, "info.version of the document"
+	if override != "" {
+		date, source = override, "--api-version"
+	}
+	if _, err := time.Parse(time.DateOnly, date); err != nil {
+		return "", fmt.Errorf("the API version is the %s, %q, which is not a YYYY-MM-DD date: pass one with --api-version (API_VERSION in the Makefile)", source, date)
+	}
+	return date, nil
+}
+
 // generateAPIVersion writes the date the SDK is generated against. It is internal:
 // the SDK pins the behaviour its models were generated for, its users do not pick it.
 func generateAPIVersion(outputPath, date string) error {
@@ -123,7 +143,7 @@ func generateAPIVersion(outputPath, date string) error {
 	f.PackageComment("Package apiversion holds the API version the SDK is generated against.")
 	f.Comment("Header is the header carrying the API version on the operations that read it.")
 	f.Const().Id("Header").Op("=").Lit(apiVersionHeader)
-	f.Comment("Date is the API version: the date the SDK was generated against. A versioned")
+	f.Comment("Date is the API version: the info.version of the document the SDK was generated from. A versioned")
 	f.Comment("operation answers the behaviour in force on that date, so a breaking change of the")
 	f.Comment("API reaches the SDK only with a regeneration, along with the models it needs.")
 	f.Const().Id("Date").Op("=").Lit(date)
