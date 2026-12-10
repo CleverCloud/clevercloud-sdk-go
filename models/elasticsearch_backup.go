@@ -14,4 +14,5 @@ type ElasticsearchBackup struct {
 	Link           string            `json:"link"`            // URL of the snapshot in the add-on's Kibana.
 	RestoreCommand string            `json:"restore_command"` // Shell command restoring the snapshot.
 	Status         AddonBackupStatus `json:"status"`          // Status of the backup: a listed snapshot is always `Done`.
+	Type           SnapshotKind      `json:"type"`            // Kind of the entry: always `snapshot`.
 }

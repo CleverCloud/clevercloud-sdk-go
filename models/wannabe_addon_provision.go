@@ -4,9 +4,11 @@ package models
 
 // WannabeAddonProvision Add-on to create: its name, provider, plan, region and provider-specific options.
 type WannabeAddonProvision struct {
-	Name       string            `json:"name"`              // Add-on display name.
-	Options    map[string]string `json:"options,omitempty"` // Provider-specific options, passed to the provider as strings; `null` is read as no options.
-	Plan       string            `json:"plan"`              // Plan identifier.
-	ProviderID string            `json:"providerId"`        // Provider ID (e.g., "postgresql-addon").
-	Region     string            `json:"region"`            // Zone name, such as `par`; `par` when absent or `null`, and `eu` and `us` read as `par` and `mtl`.
+	LinkedApp  *string           `json:"linkedApp,omitempty"` // Application the new add-on is linked to; it belongs to the owner the add-on is created for. No li...
+	Name       string            `json:"name"`                // Add-on display name.
+	Options    map[string]string `json:"options,omitempty"`   // Provider-specific options, passed to the provider as strings; `null` is read as no options.
+	Plan       string            `json:"plan"`                // Plan identifier.
+	ProviderID string            `json:"providerId"`          // Provider ID (e.g., "postgresql-addon").
+	Region     string            `json:"region"`              // Zone name, such as `par`; `par` when absent or `null`, and `eu` and `us` read as `par` and `mtl`.
+	Tags       []SemanticTag     `json:"tags,omitzero"`       // Tags of the add-on, written with it; absent or `null` means no tags. A tag holds at most 255 char...
 }

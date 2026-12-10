@@ -14,7 +14,7 @@ import (
 /*
 CreateAddonProvider Create an add-on provider
 
-Registers an add-on provider owned by the organisation, with its ID, name, test and production API URLs, SSO salt and password. Every API URL must be an absolute `http://` or `https://` URL, or empty: an empty one is accepted and stored as is; 400 otherwise, with `fields` naming each refused URL. The provider starts in the `ALPHA` status and is offered in every public zone. Requires the `access_organisations` OAuth right and the `ADMIN` or `MANAGER` role. Also callable by platform services with administrative rights.
+Registers an add-on provider owned by the organisation, with its ID, name, the environment variables its add-ons expose, test and production API URLs, SSO salt and password. Every name in `api.config_vars` must start with the provider ID, compared in upper case with every `-` of the ID read as `_`; 400 otherwise, with `fields` naming each refused name. Every API URL must be an absolute `http://` or `https://` URL, or empty: an empty one is accepted and stored as is; 400 otherwise, with `fields` naming each refused URL. The provider starts in the `ALPHA` status and is offered in every public zone. Requires the `access_organisations` OAuth right and the `ADMIN` or `MANAGER` role. Also callable by platform services with administrative rights.
 
 Parameters:
   - ctx: context for the request

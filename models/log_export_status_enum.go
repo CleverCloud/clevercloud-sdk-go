@@ -10,6 +10,7 @@ const (
 	LogExportStatusRUNNING    LogExportStatus = "RUNNING"
 	LogExportStatusASSEMBLING LogExportStatus = "ASSEMBLING"
 	LogExportStatusDONE       LogExportStatus = "DONE"
+	LogExportStatusPARTIAL    LogExportStatus = "PARTIAL"
 	LogExportStatusFAILED     LogExportStatus = "FAILED"
 	LogExportStatusEXPIRED    LogExportStatus = "EXPIRED"
 	LogExportStatusUNKNOWN    LogExportStatus = "UNKNOWN"

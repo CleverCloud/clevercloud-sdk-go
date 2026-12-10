@@ -14,7 +14,7 @@ import (
 /*
 GetKubernetesCluster Get a Kubernetes cluster
 
-Returns the cluster; 404 when the organisation has no such cluster. `apiServerUrl` is the API server URL the default kubeconfig uses, absent until the cluster has one; a failed cluster or node group carries `failure`, a cluster waiting on a dependency `waiting`. Callable by any member of the organisation with a role other than `NONE`, when the organisation has access to Kubernetes; an OAuth1 token must also grant access to organisations.
+Returns the cluster; 404 when the organisation has no such cluster. `apiServerUrl` is the API server URL the default kubeconfig uses, absent until the cluster has one; a failed cluster or node group carries `failure`, a cluster waiting on a dependency `waiting`. `networkGroupId` is the network group the cluster is attached to. Callable by any member of the organisation with a role other than `NONE`, when the organisation has access to Kubernetes; an OAuth1 token must also grant access to organisations.
 
 Parameters:
   - ctx: context for the request

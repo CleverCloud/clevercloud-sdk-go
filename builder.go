@@ -7,6 +7,7 @@ import (
 	addons "go.clever-cloud.dev/sdk/services/addons"
 	applications "go.clever-cloud.dev/sdk/services/applications"
 	auth "go.clever-cloud.dev/sdk/services/auth"
+	cellar "go.clever-cloud.dev/sdk/services/cellar"
 	configurationprovider "go.clever-cloud.dev/sdk/services/configuration_provider"
 	esaddon "go.clever-cloud.dev/sdk/services/es_addon"
 	events "go.clever-cloud.dev/sdk/services/events"
@@ -2440,7 +2441,7 @@ func (b *v2OrganisationsIDApplicationsAppidEnvBuilderImpl) UpdateApplicationEnvi
 // V2OrganisationsIDApplicationsAppidEnvEnvnameBuilder provides access to operations
 type V2OrganisationsIDApplicationsAppidEnvEnvnameBuilder interface {
 	DeleteApplicationEnvironmentVariable(ctx context.Context) client.Response[models.ApplicationView]
-	SetApplicationEnvironmentVariable(ctx context.Context, request *models.WannabeValue) client.Response[models.ApplicationView]
+	SetApplicationEnvironmentVariable(ctx context.Context, request *models.WannabeValue, opts ...applications.Option) client.Response[models.ApplicationView]
 }
 
 // v2OrganisationsIDApplicationsAppidEnvEnvnameBuilderImpl implements V2OrganisationsIDApplicationsAppidEnvEnvnameBuilder
@@ -2467,8 +2468,8 @@ func (b *v2OrganisationsIDApplicationsAppidEnvEnvnameBuilderImpl) DeleteApplicat
 }
 
 // SetApplicationEnvironmentVariable calls applications.SetApplicationEnvironmentVariable
-func (b *v2OrganisationsIDApplicationsAppidEnvEnvnameBuilderImpl) SetApplicationEnvironmentVariable(ctx context.Context, request *models.WannabeValue) client.Response[models.ApplicationView] {
-	return applications.SetApplicationEnvironmentVariable(ctx, b.sdk.Client(), b.sdk.Tracer(), b.id, b.appid, b.envname, request)
+func (b *v2OrganisationsIDApplicationsAppidEnvEnvnameBuilderImpl) SetApplicationEnvironmentVariable(ctx context.Context, request *models.WannabeValue, opts ...applications.Option) client.Response[models.ApplicationView] {
+	return applications.SetApplicationEnvironmentVariable(ctx, b.sdk.Client(), b.sdk.Tracer(), b.id, b.appid, b.envname, request, opts...)
 }
 
 // V2OrganisationsIDApplicationsAppidExposedEnvBuilder provides access to operations
@@ -5144,7 +5145,7 @@ func (b *v2SelfApplicationsAppidEnvBuilderImpl) UpdateSelfApplicationEnvironment
 // V2SelfApplicationsAppidEnvEnvnameBuilder provides access to operations
 type V2SelfApplicationsAppidEnvEnvnameBuilder interface {
 	DeleteSelfApplicationEnvironmentVariable(ctx context.Context) client.Response[models.ApplicationView]
-	SetSelfApplicationEnvironmentVariable(ctx context.Context, request *models.WannabeValue) client.Response[models.ApplicationView]
+	SetSelfApplicationEnvironmentVariable(ctx context.Context, request *models.WannabeValue, opts ...applications.Option) client.Response[models.ApplicationView]
 }
 
 // v2SelfApplicationsAppidEnvEnvnameBuilderImpl implements V2SelfApplicationsAppidEnvEnvnameBuilder
@@ -5169,8 +5170,8 @@ func (b *v2SelfApplicationsAppidEnvEnvnameBuilderImpl) DeleteSelfApplicationEnvi
 }
 
 // SetSelfApplicationEnvironmentVariable calls applications.SetSelfApplicationEnvironmentVariable
-func (b *v2SelfApplicationsAppidEnvEnvnameBuilderImpl) SetSelfApplicationEnvironmentVariable(ctx context.Context, request *models.WannabeValue) client.Response[models.ApplicationView] {
-	return applications.SetSelfApplicationEnvironmentVariable(ctx, b.sdk.Client(), b.sdk.Tracer(), b.appid, b.envname, request)
+func (b *v2SelfApplicationsAppidEnvEnvnameBuilderImpl) SetSelfApplicationEnvironmentVariable(ctx context.Context, request *models.WannabeValue, opts ...applications.Option) client.Response[models.ApplicationView] {
+	return applications.SetSelfApplicationEnvironmentVariable(ctx, b.sdk.Client(), b.sdk.Tracer(), b.appid, b.envname, request, opts...)
 }
 
 // V2SelfApplicationsAppidExposedEnvBuilder provides access to operations
@@ -6053,6 +6054,7 @@ func (b *v2SummaryBuilderImpl) GetOrganisationSummary(ctx context.Context, opts 
 type V4Builder interface {
 	Accesslogs() V4AccesslogsBuilder
 	AddonProviders() V4AddonProvidersBuilder
+	Cellar() V4CellarBuilder
 	Kubernetes() V4KubernetesBuilder
 	KubernetesProduct() V4KubernetesProductBuilder
 	LoadBalancers() V4LoadBalancersBuilder
@@ -6060,6 +6062,7 @@ type V4Builder interface {
 	Materia() V4MateriaBuilder
 	Networkgroups() V4NetworkgroupsBuilder
 	Products() V4ProductsBuilder
+	Providers() V4ProvidersBuilder
 }
 
 // v4BuilderImpl implements V4Builder
@@ -6080,6 +6083,11 @@ func (b *v4BuilderImpl) Accesslogs() V4AccesslogsBuilder {
 // AddonProviders returns AddonProviders builder
 func (b *v4BuilderImpl) AddonProviders() V4AddonProvidersBuilder {
 	return newV4AddonProvidersBuilder(b.sdk)
+}
+
+// Cellar returns Cellar builder
+func (b *v4BuilderImpl) Cellar() V4CellarBuilder {
+	return newV4CellarBuilder(b.sdk)
 }
 
 // Kubernetes returns Kubernetes builder
@@ -6115,6 +6123,11 @@ func (b *v4BuilderImpl) Networkgroups() V4NetworkgroupsBuilder {
 // Products returns Products builder
 func (b *v4BuilderImpl) Products() V4ProductsBuilder {
 	return newV4ProductsBuilder(b.sdk)
+}
+
+// Providers returns Providers builder
+func (b *v4BuilderImpl) Providers() V4ProvidersBuilder {
+	return newV4ProvidersBuilder(b.sdk)
 }
 
 // V4AccesslogsBuilder provides access to operations
@@ -8287,10 +8300,581 @@ func (b *v4AddonProvidersRedisAddonBuilderImpl) GetRedisProviderInformation(ctx 
 	return redisaddon.GetRedisProviderInformation(ctx, b.sdk.Client(), b.sdk.Tracer())
 }
 
+// V4CellarBuilder provides access to operations
+type V4CellarBuilder interface {
+	Organisations() V4CellarOrganisationsBuilder
+}
+
+// v4CellarBuilderImpl implements V4CellarBuilder
+type v4CellarBuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4CellarBuilder creates a new V4CellarBuilder
+func newV4CellarBuilder(sdk *sdkImpl) V4CellarBuilder {
+	return &v4CellarBuilderImpl{sdk: sdk}
+}
+
+// Organisations returns Organisations builder
+func (b *v4CellarBuilderImpl) Organisations() V4CellarOrganisationsBuilder {
+	return newV4CellarOrganisationsBuilder(b.sdk)
+}
+
+// V4CellarOrganisationsBuilder provides access to operations
+type V4CellarOrganisationsBuilder interface {
+	Ownerid(ownerid string) V4CellarOrganisationsOwneridBuilder
+}
+
+// v4CellarOrganisationsBuilderImpl implements V4CellarOrganisationsBuilder
+type v4CellarOrganisationsBuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4CellarOrganisationsBuilder creates a new V4CellarOrganisationsBuilder
+func newV4CellarOrganisationsBuilder(sdk *sdkImpl) V4CellarOrganisationsBuilder {
+	return &v4CellarOrganisationsBuilderImpl{sdk: sdk}
+}
+
+// Ownerid returns builder for ownerid
+func (b *v4CellarOrganisationsBuilderImpl) Ownerid(ownerid string) V4CellarOrganisationsOwneridBuilder {
+	return newV4CellarOrganisationsOwneridBuilder(b.sdk, ownerid)
+}
+
+// V4CellarOrganisationsOwneridBuilder provides access to operations
+type V4CellarOrganisationsOwneridBuilder interface {
+	Cellar() V4CellarOrganisationsOwneridCellarBuilder
+}
+
+// v4CellarOrganisationsOwneridBuilderImpl implements V4CellarOrganisationsOwneridBuilder
+type v4CellarOrganisationsOwneridBuilderImpl struct {
+	sdk     *sdkImpl
+	ownerid string
+}
+
+// newV4CellarOrganisationsOwneridBuilder creates a new V4CellarOrganisationsOwneridBuilder
+func newV4CellarOrganisationsOwneridBuilder(sdk *sdkImpl, ownerid string) V4CellarOrganisationsOwneridBuilder {
+	return &v4CellarOrganisationsOwneridBuilderImpl{
+		ownerid: ownerid,
+		sdk:     sdk,
+	}
+}
+
+// Cellar returns Cellar builder
+func (b *v4CellarOrganisationsOwneridBuilderImpl) Cellar() V4CellarOrganisationsOwneridCellarBuilder {
+	return newV4CellarOrganisationsOwneridCellarBuilder(b.sdk, b.ownerid)
+}
+
+// V4CellarOrganisationsOwneridCellarBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarBuilder interface {
+	Cellarid(cellarid string) V4CellarOrganisationsOwneridCellarCellaridBuilder
+}
+
+// v4CellarOrganisationsOwneridCellarBuilderImpl implements V4CellarOrganisationsOwneridCellarBuilder
+type v4CellarOrganisationsOwneridCellarBuilderImpl struct {
+	sdk     *sdkImpl
+	ownerid string
+}
+
+// newV4CellarOrganisationsOwneridCellarBuilder creates a new V4CellarOrganisationsOwneridCellarBuilder
+func newV4CellarOrganisationsOwneridCellarBuilder(sdk *sdkImpl, ownerid string) V4CellarOrganisationsOwneridCellarBuilder {
+	return &v4CellarOrganisationsOwneridCellarBuilderImpl{
+		ownerid: ownerid,
+		sdk:     sdk,
+	}
+}
+
+// Cellarid returns builder for cellarid
+func (b *v4CellarOrganisationsOwneridCellarBuilderImpl) Cellarid(cellarid string) V4CellarOrganisationsOwneridCellarCellaridBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridBuilder(b.sdk, b.ownerid, cellarid)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridBuilder interface {
+	Buckets() V4CellarOrganisationsOwneridCellarCellaridBucketsBuilder
+	Credentials() V4CellarOrganisationsOwneridCellarCellaridCredentialsBuilder
+	CredentialsCfg() V4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilder
+	GetCellarInfo(ctx context.Context) client.Response[models.CellarView]
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridBuilder
+type v4CellarOrganisationsOwneridCellarCellaridBuilderImpl struct {
+	sdk      *sdkImpl
+	ownerid  string
+	cellarid string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridBuilder(sdk *sdkImpl, ownerid string, cellarid string) V4CellarOrganisationsOwneridCellarCellaridBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridBuilderImpl{
+		cellarid: cellarid,
+		ownerid:  ownerid,
+		sdk:      sdk,
+	}
+}
+
+// Buckets returns Buckets builder
+func (b *v4CellarOrganisationsOwneridCellarCellaridBuilderImpl) Buckets() V4CellarOrganisationsOwneridCellarCellaridBucketsBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridBucketsBuilder(b.sdk, b.ownerid, b.cellarid)
+}
+
+// Credentials returns Credentials builder
+func (b *v4CellarOrganisationsOwneridCellarCellaridBuilderImpl) Credentials() V4CellarOrganisationsOwneridCellarCellaridCredentialsBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridCredentialsBuilder(b.sdk, b.ownerid, b.cellarid)
+}
+
+// CredentialsCfg returns CredentialsCfg builder
+func (b *v4CellarOrganisationsOwneridCellarCellaridBuilderImpl) CredentialsCfg() V4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilder(b.sdk, b.ownerid, b.cellarid)
+}
+
+// GetCellarInfo calls cellar.GetCellarInfo
+func (b *v4CellarOrganisationsOwneridCellarCellaridBuilderImpl) GetCellarInfo(ctx context.Context) client.Response[models.CellarView] {
+	return cellar.GetCellarInfo(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridBucketsBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridBucketsBuilder interface {
+	Bucketname(bucketname string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilder
+	ListCellarBuckets(ctx context.Context) client.Response[models.BucketsListResponse]
+	CreateCellarBucket(ctx context.Context, request *models.WannabeBucket) client.Response[models.Bucket]
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridBucketsBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridBucketsBuilder
+type v4CellarOrganisationsOwneridCellarCellaridBucketsBuilderImpl struct {
+	sdk      *sdkImpl
+	ownerid  string
+	cellarid string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridBucketsBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridBucketsBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridBucketsBuilder(sdk *sdkImpl, ownerid string, cellarid string) V4CellarOrganisationsOwneridCellarCellaridBucketsBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridBucketsBuilderImpl{
+		cellarid: cellarid,
+		ownerid:  ownerid,
+		sdk:      sdk,
+	}
+}
+
+// Bucketname returns builder for bucketname
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBuilderImpl) Bucketname(bucketname string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilder(b.sdk, b.ownerid, b.cellarid, bucketname)
+}
+
+// ListCellarBuckets calls cellar.ListCellarBuckets
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBuilderImpl) ListCellarBuckets(ctx context.Context) client.Response[models.BucketsListResponse] {
+	return cellar.ListCellarBuckets(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid)
+}
+
+// CreateCellarBucket calls cellar.CreateCellarBucket
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBuilderImpl) CreateCellarBucket(ctx context.Context, request *models.WannabeBucket) client.Response[models.Bucket] {
+	return cellar.CreateCellarBucket(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid, request)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilder interface {
+	Objects() V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilder
+	DeleteCellarBucket(ctx context.Context, opts ...cellar.Option) client.Response[client.Nothing]
+	GetCellarBucket(ctx context.Context) client.Response[models.Bucket]
+	UpdateCellarBucket(ctx context.Context, request *models.UpdateBucketRequest) client.Response[models.Bucket]
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilder
+type v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilderImpl struct {
+	sdk        *sdkImpl
+	ownerid    string
+	cellarid   string
+	bucketname string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilder(sdk *sdkImpl, ownerid string, cellarid string, bucketname string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilderImpl{
+		bucketname: bucketname,
+		cellarid:   cellarid,
+		ownerid:    ownerid,
+		sdk:        sdk,
+	}
+}
+
+// Objects returns Objects builder
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilderImpl) Objects() V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilder(b.sdk, b.ownerid, b.cellarid, b.bucketname)
+}
+
+// DeleteCellarBucket calls cellar.DeleteCellarBucket
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilderImpl) DeleteCellarBucket(ctx context.Context, opts ...cellar.Option) client.Response[client.Nothing] {
+	return cellar.DeleteCellarBucket(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid, b.bucketname, opts...)
+}
+
+// GetCellarBucket calls cellar.GetCellarBucket
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilderImpl) GetCellarBucket(ctx context.Context) client.Response[models.Bucket] {
+	return cellar.GetCellarBucket(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid, b.bucketname)
+}
+
+// UpdateCellarBucket calls cellar.UpdateCellarBucket
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameBuilderImpl) UpdateCellarBucket(ctx context.Context, request *models.UpdateBucketRequest) client.Response[models.Bucket] {
+	return cellar.UpdateCellarBucket(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid, b.bucketname, request)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilder interface {
+	Objectkey(objectkey string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilder
+	DownloadURL() V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilder
+	Upload() V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilder
+	UploadURL() V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilder
+	ListCellarObjects(ctx context.Context, opts ...cellar.Option) client.Response[models.ListObjectsResponse]
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilder
+type v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilderImpl struct {
+	sdk        *sdkImpl
+	ownerid    string
+	cellarid   string
+	bucketname string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilder(sdk *sdkImpl, ownerid string, cellarid string, bucketname string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilderImpl{
+		bucketname: bucketname,
+		cellarid:   cellarid,
+		ownerid:    ownerid,
+		sdk:        sdk,
+	}
+}
+
+// Objectkey returns builder for objectkey
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilderImpl) Objectkey(objectkey string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilder(b.sdk, b.ownerid, b.cellarid, b.bucketname, objectkey)
+}
+
+// DownloadURL returns DownloadURL builder
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilderImpl) DownloadURL() V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilder(b.sdk, b.ownerid, b.cellarid, b.bucketname)
+}
+
+// Upload returns Upload builder
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilderImpl) Upload() V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilder(b.sdk, b.ownerid, b.cellarid, b.bucketname)
+}
+
+// UploadURL returns UploadURL builder
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilderImpl) UploadURL() V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilder(b.sdk, b.ownerid, b.cellarid, b.bucketname)
+}
+
+// ListCellarObjects calls cellar.ListCellarObjects
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsBuilderImpl) ListCellarObjects(ctx context.Context, opts ...cellar.Option) client.Response[models.ListObjectsResponse] {
+	return cellar.ListCellarObjects(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid, b.bucketname, opts...)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilder interface {
+	PresignedURL() V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilder
+	DeleteCellarObject(ctx context.Context) client.Response[client.Nothing]
+	GetCellarObject(ctx context.Context) client.Response[models.CellarObjectDetails]
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilder
+type v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilderImpl struct {
+	sdk        *sdkImpl
+	ownerid    string
+	cellarid   string
+	bucketname string
+	objectkey  string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilder(sdk *sdkImpl, ownerid string, cellarid string, bucketname string, objectkey string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilderImpl{
+		bucketname: bucketname,
+		cellarid:   cellarid,
+		objectkey:  objectkey,
+		ownerid:    ownerid,
+		sdk:        sdk,
+	}
+}
+
+// PresignedURL returns PresignedURL builder
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilderImpl) PresignedURL() V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilder(b.sdk, b.ownerid, b.cellarid, b.bucketname, b.objectkey)
+}
+
+// DeleteCellarObject calls cellar.DeleteCellarObject
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilderImpl) DeleteCellarObject(ctx context.Context) client.Response[client.Nothing] {
+	return cellar.DeleteCellarObject(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid, b.bucketname, b.objectkey)
+}
+
+// GetCellarObject calls cellar.GetCellarObject
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyBuilderImpl) GetCellarObject(ctx context.Context) client.Response[models.CellarObjectDetails] {
+	return cellar.GetCellarObject(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid, b.bucketname, b.objectkey)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilder interface {
+	CreateCellarObjectPresignedUploadURL(ctx context.Context) client.Response[models.PresignedUrl]
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilder
+type v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilderImpl struct {
+	sdk        *sdkImpl
+	ownerid    string
+	cellarid   string
+	bucketname string
+	objectkey  string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilder(sdk *sdkImpl, ownerid string, cellarid string, bucketname string, objectkey string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilderImpl{
+		bucketname: bucketname,
+		cellarid:   cellarid,
+		objectkey:  objectkey,
+		ownerid:    ownerid,
+		sdk:        sdk,
+	}
+}
+
+// CreateCellarObjectPresignedUploadURL calls cellar.CreateCellarObjectPresignedUploadURL
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsObjectkeyPresignedURLBuilderImpl) CreateCellarObjectPresignedUploadURL(ctx context.Context) client.Response[models.PresignedUrl] {
+	return cellar.CreateCellarObjectPresignedUploadURL(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid, b.bucketname, b.objectkey)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilder interface {
+	CreateCellarObjectDownloadURL(ctx context.Context, request *models.SignedUrlRequest) client.Response[models.SignedUrlResponse]
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilder
+type v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilderImpl struct {
+	sdk        *sdkImpl
+	ownerid    string
+	cellarid   string
+	bucketname string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilder(sdk *sdkImpl, ownerid string, cellarid string, bucketname string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilderImpl{
+		bucketname: bucketname,
+		cellarid:   cellarid,
+		ownerid:    ownerid,
+		sdk:        sdk,
+	}
+}
+
+// CreateCellarObjectDownloadURL calls cellar.CreateCellarObjectDownloadURL
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsDownloadURLBuilderImpl) CreateCellarObjectDownloadURL(ctx context.Context, request *models.SignedUrlRequest) client.Response[models.SignedUrlResponse] {
+	return cellar.CreateCellarObjectDownloadURL(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid, b.bucketname, request)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilder interface {
+	Objectkey(objectkey string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilder
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilder
+type v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilderImpl struct {
+	sdk        *sdkImpl
+	ownerid    string
+	cellarid   string
+	bucketname string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilder(sdk *sdkImpl, ownerid string, cellarid string, bucketname string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilderImpl{
+		bucketname: bucketname,
+		cellarid:   cellarid,
+		ownerid:    ownerid,
+		sdk:        sdk,
+	}
+}
+
+// Objectkey returns builder for objectkey
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadBuilderImpl) Objectkey(objectkey string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilder(b.sdk, b.ownerid, b.cellarid, b.bucketname, objectkey)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilder interface {
+	UploadCellarObject(ctx context.Context) client.Response[models.UploadObjectResponse]
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilder
+type v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilderImpl struct {
+	sdk        *sdkImpl
+	ownerid    string
+	cellarid   string
+	bucketname string
+	objectkey  string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilder(sdk *sdkImpl, ownerid string, cellarid string, bucketname string, objectkey string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilderImpl{
+		bucketname: bucketname,
+		cellarid:   cellarid,
+		objectkey:  objectkey,
+		ownerid:    ownerid,
+		sdk:        sdk,
+	}
+}
+
+// UploadCellarObject calls cellar.UploadCellarObject
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadObjectkeyBuilderImpl) UploadCellarObject(ctx context.Context) client.Response[models.UploadObjectResponse] {
+	return cellar.UploadCellarObject(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid, b.bucketname, b.objectkey)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilder interface {
+	CreateCellarObjectUploadURL(ctx context.Context, request *models.SignedUrlRequest) client.Response[models.SignedUrlResponse]
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilder
+type v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilderImpl struct {
+	sdk        *sdkImpl
+	ownerid    string
+	cellarid   string
+	bucketname string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilder(sdk *sdkImpl, ownerid string, cellarid string, bucketname string) V4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilderImpl{
+		bucketname: bucketname,
+		cellarid:   cellarid,
+		ownerid:    ownerid,
+		sdk:        sdk,
+	}
+}
+
+// CreateCellarObjectUploadURL calls cellar.CreateCellarObjectUploadURL
+func (b *v4CellarOrganisationsOwneridCellarCellaridBucketsBucketnameObjectsUploadURLBuilderImpl) CreateCellarObjectUploadURL(ctx context.Context, request *models.SignedUrlRequest) client.Response[models.SignedUrlResponse] {
+	return cellar.CreateCellarObjectUploadURL(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid, b.bucketname, request)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridCredentialsBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridCredentialsBuilder interface {
+	PresignedURL() V4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilder
+	Renew() V4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilder
+	GetCellarCredentials(ctx context.Context) client.Response[models.CellarCredentials]
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridCredentialsBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridCredentialsBuilder
+type v4CellarOrganisationsOwneridCellarCellaridCredentialsBuilderImpl struct {
+	sdk      *sdkImpl
+	ownerid  string
+	cellarid string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridCredentialsBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridCredentialsBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridCredentialsBuilder(sdk *sdkImpl, ownerid string, cellarid string) V4CellarOrganisationsOwneridCellarCellaridCredentialsBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridCredentialsBuilderImpl{
+		cellarid: cellarid,
+		ownerid:  ownerid,
+		sdk:      sdk,
+	}
+}
+
+// PresignedURL returns PresignedURL builder
+func (b *v4CellarOrganisationsOwneridCellarCellaridCredentialsBuilderImpl) PresignedURL() V4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilder(b.sdk, b.ownerid, b.cellarid)
+}
+
+// Renew returns Renew builder
+func (b *v4CellarOrganisationsOwneridCellarCellaridCredentialsBuilderImpl) Renew() V4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilder {
+	return newV4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilder(b.sdk, b.ownerid, b.cellarid)
+}
+
+// GetCellarCredentials calls cellar.GetCellarCredentials
+func (b *v4CellarOrganisationsOwneridCellarCellaridCredentialsBuilderImpl) GetCellarCredentials(ctx context.Context) client.Response[models.CellarCredentials] {
+	return cellar.GetCellarCredentials(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilder interface {
+	GetCellarCredentialsPresignedURL(ctx context.Context) client.Response[models.PresignedUrl]
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilder
+type v4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilderImpl struct {
+	sdk      *sdkImpl
+	ownerid  string
+	cellarid string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilder(sdk *sdkImpl, ownerid string, cellarid string) V4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilderImpl{
+		cellarid: cellarid,
+		ownerid:  ownerid,
+		sdk:      sdk,
+	}
+}
+
+// GetCellarCredentialsPresignedURL calls cellar.GetCellarCredentialsPresignedURL
+func (b *v4CellarOrganisationsOwneridCellarCellaridCredentialsPresignedURLBuilderImpl) GetCellarCredentialsPresignedURL(ctx context.Context) client.Response[models.PresignedUrl] {
+	return cellar.GetCellarCredentialsPresignedURL(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilder interface {
+	RenewCellarCredentials(ctx context.Context) client.Response[models.CellarCredentials]
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilder
+type v4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilderImpl struct {
+	sdk      *sdkImpl
+	ownerid  string
+	cellarid string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilder(sdk *sdkImpl, ownerid string, cellarid string) V4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilderImpl{
+		cellarid: cellarid,
+		ownerid:  ownerid,
+		sdk:      sdk,
+	}
+}
+
+// RenewCellarCredentials calls cellar.RenewCellarCredentials
+func (b *v4CellarOrganisationsOwneridCellarCellaridCredentialsRenewBuilderImpl) RenewCellarCredentials(ctx context.Context) client.Response[models.CellarCredentials] {
+	return cellar.RenewCellarCredentials(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid)
+}
+
+// V4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilder provides access to operations
+type V4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilder interface {
+	GetCellarCredentialsFile(ctx context.Context) client.Response[client.PlainTextString]
+}
+
+// v4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilderImpl implements V4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilder
+type v4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilderImpl struct {
+	sdk      *sdkImpl
+	ownerid  string
+	cellarid string
+}
+
+// newV4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilder creates a new V4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilder
+func newV4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilder(sdk *sdkImpl, ownerid string, cellarid string) V4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilder {
+	return &v4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilderImpl{
+		cellarid: cellarid,
+		ownerid:  ownerid,
+		sdk:      sdk,
+	}
+}
+
+// GetCellarCredentialsFile calls cellar.GetCellarCredentialsFile
+func (b *v4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilderImpl) GetCellarCredentialsFile(ctx context.Context) client.Response[client.PlainTextString] {
+	return cellar.GetCellarCredentialsFile(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid)
+}
+
 // V4KubernetesBuilder provides access to operations
 type V4KubernetesBuilder interface {
 	Organisations() V4KubernetesOrganisationsBuilder
 	Plugins() V4KubernetesPluginsBuilder
+	Product() V4KubernetesProduct2Builder
 }
 
 // v4KubernetesBuilderImpl implements V4KubernetesBuilder
@@ -8311,6 +8895,11 @@ func (b *v4KubernetesBuilderImpl) Organisations() V4KubernetesOrganisationsBuild
 // Plugins returns Plugins builder
 func (b *v4KubernetesBuilderImpl) Plugins() V4KubernetesPluginsBuilder {
 	return newV4KubernetesPluginsBuilder(b.sdk)
+}
+
+// Product returns Product builder
+func (b *v4KubernetesBuilderImpl) Product() V4KubernetesProduct2Builder {
+	return newV4KubernetesProduct2Builder(b.sdk)
 }
 
 // V4KubernetesOrganisationsBuilder provides access to operations
@@ -8336,6 +8925,7 @@ func (b *v4KubernetesOrganisationsBuilderImpl) Ownerid(ownerid string) V4Kuberne
 // V4KubernetesOrganisationsOwneridBuilder provides access to operations
 type V4KubernetesOrganisationsOwneridBuilder interface {
 	Clusters() V4KubernetesOrganisationsOwneridClustersBuilder
+	Product() V4KubernetesOrganisationsOwneridProductBuilder
 	Quota() V4KubernetesOrganisationsOwneridQuotaBuilder
 	Usage() V4KubernetesOrganisationsOwneridUsageBuilder
 	Zones() V4KubernetesOrganisationsOwneridZonesBuilder
@@ -8358,6 +8948,11 @@ func newV4KubernetesOrganisationsOwneridBuilder(sdk *sdkImpl, ownerid string) V4
 // Clusters returns Clusters builder
 func (b *v4KubernetesOrganisationsOwneridBuilderImpl) Clusters() V4KubernetesOrganisationsOwneridClustersBuilder {
 	return newV4KubernetesOrganisationsOwneridClustersBuilder(b.sdk, b.ownerid)
+}
+
+// Product returns Product builder
+func (b *v4KubernetesOrganisationsOwneridBuilderImpl) Product() V4KubernetesOrganisationsOwneridProductBuilder {
+	return newV4KubernetesOrganisationsOwneridProductBuilder(b.sdk, b.ownerid)
 }
 
 // Quota returns Quota builder
@@ -9173,6 +9768,30 @@ func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidVersionUpdateBuilde
 	return kubernetes.UpdateKubernetesClusterVersion(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.kubernetesid, request)
 }
 
+// V4KubernetesOrganisationsOwneridProductBuilder provides access to operations
+type V4KubernetesOrganisationsOwneridProductBuilder interface {
+	GetKubernetesOwnerProduct(ctx context.Context, opts ...kubernetes.Option) client.Response[models.KubernetesProduct]
+}
+
+// v4KubernetesOrganisationsOwneridProductBuilderImpl implements V4KubernetesOrganisationsOwneridProductBuilder
+type v4KubernetesOrganisationsOwneridProductBuilderImpl struct {
+	sdk     *sdkImpl
+	ownerid string
+}
+
+// newV4KubernetesOrganisationsOwneridProductBuilder creates a new V4KubernetesOrganisationsOwneridProductBuilder
+func newV4KubernetesOrganisationsOwneridProductBuilder(sdk *sdkImpl, ownerid string) V4KubernetesOrganisationsOwneridProductBuilder {
+	return &v4KubernetesOrganisationsOwneridProductBuilderImpl{
+		ownerid: ownerid,
+		sdk:     sdk,
+	}
+}
+
+// GetKubernetesOwnerProduct calls kubernetes.GetKubernetesOwnerProduct
+func (b *v4KubernetesOrganisationsOwneridProductBuilderImpl) GetKubernetesOwnerProduct(ctx context.Context, opts ...kubernetes.Option) client.Response[models.KubernetesProduct] {
+	return kubernetes.GetKubernetesOwnerProduct(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, opts...)
+}
+
 // V4KubernetesOrganisationsOwneridQuotaBuilder provides access to operations
 type V4KubernetesOrganisationsOwneridQuotaBuilder interface {
 	GetKubernetesQuota(ctx context.Context) client.Response[models.Quota]
@@ -9283,6 +9902,26 @@ func newV4KubernetesPluginsCatalogBuilder(sdk *sdkImpl) V4KubernetesPluginsCatal
 // GetKubernetesPluginCatalog calls kubernetes.GetKubernetesPluginCatalog
 func (b *v4KubernetesPluginsCatalogBuilderImpl) GetKubernetesPluginCatalog(ctx context.Context) client.Response[models.PublicPluginCatalog] {
 	return kubernetes.GetKubernetesPluginCatalog(ctx, b.sdk.Client(), b.sdk.Tracer())
+}
+
+// V4KubernetesProduct2Builder provides access to operations
+type V4KubernetesProduct2Builder interface {
+	GetKubernetesPlatformProduct(ctx context.Context) client.Response[models.KubernetesProduct]
+}
+
+// v4KubernetesProduct2BuilderImpl implements V4KubernetesProduct2Builder
+type v4KubernetesProduct2BuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4KubernetesProduct2Builder creates a new V4KubernetesProduct2Builder
+func newV4KubernetesProduct2Builder(sdk *sdkImpl) V4KubernetesProduct2Builder {
+	return &v4KubernetesProduct2BuilderImpl{sdk: sdk}
+}
+
+// GetKubernetesPlatformProduct calls kubernetes.GetKubernetesPlatformProduct
+func (b *v4KubernetesProduct2BuilderImpl) GetKubernetesPlatformProduct(ctx context.Context) client.Response[models.KubernetesProduct] {
+	return kubernetes.GetKubernetesPlatformProduct(ctx, b.sdk.Client(), b.sdk.Tracer())
 }
 
 // V4KubernetesProductBuilder provides access to operations
@@ -10453,7 +11092,7 @@ func (b *v4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidPeersPeer
 
 // V4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidPeersPeeridWireguardConfigurationStreamBuilder provides access to operations
 type V4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidPeersPeeridWireguardConfigurationStreamBuilder interface {
-	StreamNetworkGroupWireguardConfiguration(ctx context.Context) client.Response[client.PlainTextString]
+	StreamNetworkGroupWireguardConfiguration(ctx context.Context) client.Response[client.Nothing]
 }
 
 // v4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidPeersPeeridWireguardConfigurationStreamBuilderImpl implements V4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidPeersPeeridWireguardConfigurationStreamBuilder
@@ -10475,13 +11114,13 @@ func newV4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidPeersPeeri
 }
 
 // StreamNetworkGroupWireguardConfiguration calls network_group.StreamNetworkGroupWireguardConfiguration
-func (b *v4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidPeersPeeridWireguardConfigurationStreamBuilderImpl) StreamNetworkGroupWireguardConfiguration(ctx context.Context) client.Response[client.PlainTextString] {
+func (b *v4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidPeersPeeridWireguardConfigurationStreamBuilderImpl) StreamNetworkGroupWireguardConfiguration(ctx context.Context) client.Response[client.Nothing] {
 	return networkgroup.StreamNetworkGroupWireguardConfiguration(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.networkgroupid, b.peerid)
 }
 
 // V4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidStreamBuilder provides access to operations
 type V4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidStreamBuilder interface {
-	StreamNetworkGroup(ctx context.Context) client.Response[client.PlainTextString]
+	StreamNetworkGroup(ctx context.Context) client.Response[client.Nothing]
 }
 
 // v4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidStreamBuilderImpl implements V4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidStreamBuilder
@@ -10501,7 +11140,7 @@ func newV4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidStreamBuil
 }
 
 // StreamNetworkGroup calls network_group.StreamNetworkGroup
-func (b *v4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidStreamBuilderImpl) StreamNetworkGroup(ctx context.Context) client.Response[client.PlainTextString] {
+func (b *v4NetworkgroupsOrganisationsOwneridNetworkgroupsNetworkgroupidStreamBuilderImpl) StreamNetworkGroup(ctx context.Context) client.Response[client.Nothing] {
 	return networkgroup.StreamNetworkGroup(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.networkgroupid)
 }
 
@@ -10597,4 +11236,68 @@ func newV4ProductsZonesZonenameBuilder(sdk *sdkImpl, zonename string) V4Products
 // GetZone calls zone.GetZone
 func (b *v4ProductsZonesZonenameBuilderImpl) GetZone(ctx context.Context, opts ...zone.Option) client.Response[models.Region] {
 	return zone.GetZone(ctx, b.sdk.Client(), b.sdk.Tracer(), b.zonename, opts...)
+}
+
+// V4ProvidersBuilder provides access to operations
+type V4ProvidersBuilder interface {
+	AddonCellar() V4ProvidersAddonCellarBuilder
+}
+
+// v4ProvidersBuilderImpl implements V4ProvidersBuilder
+type v4ProvidersBuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4ProvidersBuilder creates a new V4ProvidersBuilder
+func newV4ProvidersBuilder(sdk *sdkImpl) V4ProvidersBuilder {
+	return &v4ProvidersBuilderImpl{sdk: sdk}
+}
+
+// AddonCellar returns AddonCellar builder
+func (b *v4ProvidersBuilderImpl) AddonCellar() V4ProvidersAddonCellarBuilder {
+	return newV4ProvidersAddonCellarBuilder(b.sdk)
+}
+
+// V4ProvidersAddonCellarBuilder provides access to operations
+type V4ProvidersAddonCellarBuilder interface {
+	Cellarid(cellarid string) V4ProvidersAddonCellarCellaridBuilder
+}
+
+// v4ProvidersAddonCellarBuilderImpl implements V4ProvidersAddonCellarBuilder
+type v4ProvidersAddonCellarBuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4ProvidersAddonCellarBuilder creates a new V4ProvidersAddonCellarBuilder
+func newV4ProvidersAddonCellarBuilder(sdk *sdkImpl) V4ProvidersAddonCellarBuilder {
+	return &v4ProvidersAddonCellarBuilderImpl{sdk: sdk}
+}
+
+// Cellarid returns builder for cellarid
+func (b *v4ProvidersAddonCellarBuilderImpl) Cellarid(cellarid string) V4ProvidersAddonCellarCellaridBuilder {
+	return newV4ProvidersAddonCellarCellaridBuilder(b.sdk, cellarid)
+}
+
+// V4ProvidersAddonCellarCellaridBuilder provides access to operations
+type V4ProvidersAddonCellarCellaridBuilder interface {
+	GetCellar(ctx context.Context) client.Response[models.Cellar]
+}
+
+// v4ProvidersAddonCellarCellaridBuilderImpl implements V4ProvidersAddonCellarCellaridBuilder
+type v4ProvidersAddonCellarCellaridBuilderImpl struct {
+	sdk      *sdkImpl
+	cellarid string
+}
+
+// newV4ProvidersAddonCellarCellaridBuilder creates a new V4ProvidersAddonCellarCellaridBuilder
+func newV4ProvidersAddonCellarCellaridBuilder(sdk *sdkImpl, cellarid string) V4ProvidersAddonCellarCellaridBuilder {
+	return &v4ProvidersAddonCellarCellaridBuilderImpl{
+		cellarid: cellarid,
+		sdk:      sdk,
+	}
+}
+
+// GetCellar calls cellar.GetCellar
+func (b *v4ProvidersAddonCellarCellaridBuilderImpl) GetCellar(ctx context.Context) client.Response[models.Cellar] {
+	return cellar.GetCellar(ctx, b.sdk.Client(), b.sdk.Tracer(), b.cellarid)
 }

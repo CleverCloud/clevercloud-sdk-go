@@ -153,3 +153,48 @@ func TestMissingPathParametersAreDeclared(t *testing.T) {
 		}
 	}
 }
+
+// The document publishes the tenant of the `/tenants/{id}` routes once, as a
+// shared parameter: an operation referencing it keeps the parameter, its own
+// description first, and is not dropped as dangling. A reference to a parameter
+// the document does not define still drops the operation.
+func TestSharedParametersAreInlined(t *testing.T) {
+	spec, report := load(t, `{"paths":{
+		"/tenants/{id}/things": {
+			"get": {"operationId": "listThings", "x-service": "things", "parameters": [{"$ref": "#/components/parameters/TenantId"}]},
+			"post": {"operationId": "createThing", "x-service": "things", "parameters": [{"$ref": "#/components/parameters/TenantId", "description": "The tenant the thing is for"}]}
+		},
+		"/tenants/{id}/others": {
+			"get": {"operationId": "listOthers", "x-service": "things", "parameters": [{"$ref": "#/components/parameters/NoSuchParameter"}]}
+		}
+	}, "components": {
+		"parameters": {"TenantId": {"name": "id", "in": "path", "required": true, "description": "The tenant", "schema": {"$ref": "#/components/schemas/TenantIdOrOwnerId"}}},
+		"schemas": {"TenantIdOrOwnerId": {"type": "string"}}
+	}}`)
+	if report.Inlined != 2 || report.Dangling != 1 || report.Declared != 0 || report.Kept != 2 {
+		t.Fatalf("report = %+v", report)
+	}
+	item := spec.Paths.MapOfPathItemValues["/tenants/{id}/things"]
+	for op, description := range map[*openapi31.Operation]string{item.Get: "The tenant", item.Post: "The tenant the thing is for"} {
+		if len(op.Parameters) != 1 || op.Parameters[0].Parameter == nil {
+			raw, _ := json.Marshal(op.Parameters)
+			t.Fatalf("%s: parameters = %s", id(op), raw)
+		}
+		parameter := op.Parameters[0].Parameter
+		if parameter.Name != "id" || parameter.In != openapi31.ParameterInPath || parameter.Description == nil || *parameter.Description != description {
+			raw, _ := json.Marshal(parameter)
+			t.Errorf("%s: parameter = %s", id(op), raw)
+		}
+	}
+	if spec.Paths.MapOfPathItemValues["/tenants/{id}/others"].Get != nil {
+		t.Error("the operation referencing an undefined parameter survived")
+	}
+	// The named scalar schema is copied in place of its `$ref`: the argument stays a string.
+	if schema := item.Get.Parameters[0].Parameter.Schema; schema["type"] != "string" || schema["$ref"] != nil {
+		t.Errorf("parameter schema = %v, want the string it references", schema)
+	}
+	// The component itself is left as it is: inlining copies it.
+	if spec.Components.Parameters["TenantId"].Parameter.Description == nil || *spec.Components.Parameters["TenantId"].Parameter.Description != "The tenant" {
+		t.Error("the shared parameter was changed")
+	}
+}

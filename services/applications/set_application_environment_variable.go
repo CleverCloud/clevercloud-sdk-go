@@ -4,6 +4,7 @@ package applications
 
 import (
 	"context"
+	"fmt"
 	client "go.clever-cloud.dev/client"
 	utils "go.clever-cloud.dev/sdk/internal/utils"
 	models "go.clever-cloud.dev/sdk/models"
@@ -14,7 +15,7 @@ import (
 /*
 SetApplicationEnvironmentVariable Set an environment variable of an application
 
-Creates or updates one environment variable of an organisation's application and returns the edited application. The body carries the value in `value`. Requires the ADMIN, MANAGER or DEVELOPER role in the organisation; also callable by the platform administration service.
+Creates or updates one environment variable of an organisation's application and returns the edited application. The body carries the value in `value`; with `check=true`, the variable is validated first. Requires the ADMIN, MANAGER or DEVELOPER role in the organisation; also callable by the platform administration service.
 
 Parameters:
   - ctx: context for the request
@@ -24,12 +25,13 @@ Parameters:
   - appId: Application ID (`app_…`)
   - envName: Environment variable name
   - requestBody: the request payload
+  - opts: optional query parameters
 
 # Returns the operation result or an error
 
 Example:
 
-	response := applications.SetApplicationEnvironmentVariable(ctx, client, tracer, id, appId, envName, requestBody)
+	response := applications.SetApplicationEnvironmentVariable(ctx, client, tracer, id, appId, envName, requestBody, opts...)
 	if response.HasError() {
 		// Handle error
 	}
@@ -38,11 +40,17 @@ Example:
 x-service: applications
 operationId: setApplicationEnvironmentVariable
 */
-func SetApplicationEnvironmentVariable(ctx context.Context, c *client.Client, tracer trace.Tracer, id string, appId string, envName string, requestBody *models.WannabeValue) client.Response[models.ApplicationView] {
+func SetApplicationEnvironmentVariable(ctx context.Context, c *client.Client, tracer trace.Tracer, id string, appId string, envName string, requestBody *models.WannabeValue, opts ...Option) client.Response[models.ApplicationView] {
 	ctx, span := tracer.Start(ctx, "setApplicationEnvironmentVariable", trace.WithAttributes(attribute.String("id", id), attribute.String("appId", appId), attribute.String("envName", envName)))
 	defer span.End()
 
 	path := utils.Path("/v2/organisations/%s/applications/%s/env/%s", id, appId, envName)
+
+	// Build query parameters
+	query := buildQueryString(opts...)
+	if query != "" {
+		path = fmt.Sprintf("%s?%s", path, query)
+	}
 
 	// Make API call
 	response := client.Put[models.ApplicationView](ctx, c, path, requestBody)

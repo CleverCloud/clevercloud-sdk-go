@@ -8,14 +8,14 @@ import "time"
 type LogExport struct {
 	Accesslogs    bool                 `json:"accesslogs"` // Whether HTTP access logs are exported.
 	Archive       *LogExportArchive    `json:"archive"`
-	ArchiveSha256 string               `json:"archiveSha256"` // Hex SHA-256 of the archive once `DONE`, to check the download against.
-	ArchiveSize   int                  `json:"archiveSize"`   // Size of the archive in bytes once `DONE`, compressed as it is downloaded.
+	ArchiveSha256 string               `json:"archiveSha256"` // Hex SHA-256 of the archive once `DONE` or `PARTIAL`, to check the download against.
+	ArchiveSize   int                  `json:"archiveSize"`   // Size of the archive in bytes once `DONE` or `PARTIAL`, compressed as it is downloaded.
 	Color         bool                 `json:"color"`         // Whether the log lines keep their colours, as asked.
 	CreatedAt     time.Time            `json:"createdAt"`     // When the export was asked, as an RFC 3339 date.
-	Error         string               `json:"error"`         // Why the export failed, in one sentence.
+	Error         string               `json:"error"`         // Why the export failed, in one sentence; on a `PARTIAL` export, how many items are missing from th...
 	ExpiresAt     time.Time            `json:"expiresAt"`     // When the archive is deleted from storage and the export turns `EXPIRED`.
 	FileFormat    *LogExportFileFormat `json:"fileFormat"`
-	FileName      string               `json:"fileName"`   // The archive's file name once `DONE`.
+	FileName      string               `json:"fileName"`   // The archive's file name once `DONE` or `PARTIAL`.
 	FinishedAt    time.Time            `json:"finishedAt"` // When the export reached a final status, as an RFC 3339 date; `null` until then.
 	ID            string               `json:"id"`         // The export's identifier (`export_<uuid>`), to fetch, download or delete it with.
 	Items         []LogExportItem      `json:"items"`      // One per (resource, kind) on a fetch; always empty in a listing.

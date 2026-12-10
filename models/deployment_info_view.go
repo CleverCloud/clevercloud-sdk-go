@@ -4,9 +4,9 @@ package models
 
 // DeploymentInfoView How an application is deployed: whether it can be stopped, the deployment type, the state of its ...
 type DeploymentInfoView struct {
-	HTTPURL      *string `json:"httpUrl,omitempty"` // HTTP URL of the application's git repository; `null` when the application is not deployed with git.
-	RepoState    string  `json:"repoState"`         // Provisioning state of the deployment repository.
-	Shutdownable bool    `json:"shutdownable"`      // Flag given when the application is created or edited and returned as stored; `false` when never set.
-	Type         string  `json:"type"`              // Protocol used to push the code.
-	URL          *string `json:"url,omitempty"`     // URL the application's code is deployed from: the linked third-party repository when there is one,...
+	HTTPURL      *string            `json:"httpUrl,omitempty"` // HTTP URL of the application's git repository; `null` when the application is not deployed with git.
+	RepoState    RepoState          `json:"repoState"`         // Provisioning state of the deployment repository.
+	Shutdownable bool               `json:"shutdownable"`      // Flag given when the application is created or edited and returned as stored; `false` when never set.
+	Type         DeploymentInfoType `json:"type"`              // Protocol used to push the code.
+	URL          *string            `json:"url,omitempty"`     // URL the application's code is deployed from: the linked third-party repository when there is one,...
 }

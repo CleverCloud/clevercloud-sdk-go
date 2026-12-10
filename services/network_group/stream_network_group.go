@@ -36,14 +36,14 @@ Example:
 x-service: network_group
 operationId: streamNetworkGroup
 */
-func StreamNetworkGroup(ctx context.Context, c *client.Client, tracer trace.Tracer, ownerId string, networkGroupId string) client.Response[client.PlainTextString] {
+func StreamNetworkGroup(ctx context.Context, c *client.Client, tracer trace.Tracer, ownerId string, networkGroupId string) client.Response[client.Nothing] {
 	ctx, span := tracer.Start(ctx, "streamNetworkGroup", trace.WithAttributes(attribute.String("ownerId", ownerId), attribute.String("networkGroupId", networkGroupId)))
 	defer span.End()
 
 	path := utils.Path("/v4/networkgroups/organisations/%s/networkgroups/%s/stream", ownerId, networkGroupId)
 
 	// Make API call
-	response := client.Get[client.PlainTextString](ctx, c, path, client.WithRequestHeader(apiversion.Header, apiversion.Date))
+	response := client.Get[client.Nothing](ctx, c, path, client.WithRequestHeader(apiversion.Header, apiversion.Date))
 
 	if response.HasError() {
 		span.RecordError(response.Error())

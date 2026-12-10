@@ -13,7 +13,7 @@ import (
 /*
 GetKubernetesProduct Get the Kubernetes service configuration
 
-Returns the available topologies with their flavors and replication bounds, and the Kubernetes versions on offer with the default one. The answer depends on no organisation, but the request must carry credentials.
+Deprecated: use `getKubernetesPlatformProduct`, or `getKubernetesOwnerProduct` for an organisation, which also give each flavor's vCPUs and RAM and the billing services. Returns the available topologies with their flavors and replication bounds, and the Kubernetes versions on offer with the default one. The answer depends on no organisation, but the request must carry credentials.
 
 Parameters:
   - ctx: context for the request

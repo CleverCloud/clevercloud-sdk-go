@@ -14,7 +14,7 @@ import (
 /*
 UpdateMatomoVersion Update the Matomo version of an add-on
 
-Switches the add-on's application to `targetVersion`, redeploys it without build cache and returns the updated add-on. Moving to Matomo 6 or later (`latest`, `6`, `6.0`, `6.0.0` or a later version) first releases the Redis add-on of an application that runs a single instance, and sets `CC_POST_BUILD_HOOK` when the application has none. Answers 409 when the add-on has no application and 400 when the version is not offered. The caller must own the add-on or hold the `ADMIN`, `MANAGER` or `DEVELOPER` role in its organisation, which must be active, and the token must hold `manage_organisations_services` (403 `6201` otherwise, answered before the add-on is read).
+Switches the add-on's application to `targetVersion`, redeploys it without build cache and returns the updated add-on. Moving to Matomo 6 or later (`latest`, `6`, `6.0`, `6.0.0` or a later version) first releases the Redis add-on of an application that runs a single instance, and sets `CC_POST_BUILD_HOOK` when the application has none. Answers 409 when the add-on has no application or when another call is already updating its version or moving it to several instances, and 400 when the version is not offered. The caller must own the add-on or hold the `ADMIN`, `MANAGER` or `DEVELOPER` role in its organisation, which must be active, and the token must hold `manage_organisations_services` (403 `6201` otherwise, answered before the add-on is read).
 
 Parameters:
   - ctx: context for the request

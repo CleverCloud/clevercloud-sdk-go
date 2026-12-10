@@ -4,14 +4,15 @@ package models
 
 // WannabeOrganisation Details to create an organisation with, or to replace an organisation's details with. `name` (at ...
 type WannabeOrganisation struct {
-	Address          *string `json:"address,omitempty"`
-	BillingEmail     *string `json:"billingEmail,omitempty"`
-	City             *string `json:"city,omitempty"`
-	Company          *string `json:"company,omitempty"`
-	Country          *string `json:"country,omitempty"`
-	CustomerFullName *string `json:"customerFullName,omitempty"`
-	Description      string  `json:"description"`
-	Name             string  `json:"name"`
-	VAT              *string `json:"VAT,omitempty"`
-	Zipcode          *string `json:"zipcode,omitempty"`
+	Address          *string          `json:"address,omitempty"`
+	BillingEmail     *string          `json:"billingEmail,omitempty"`
+	City             *string          `json:"city,omitempty"`
+	Company          *string          `json:"company,omitempty"`
+	Contacts         []WannabeContact `json:"contacts,omitzero"` // Security, privacy and abuse contacts of the organisation, replacing the current ones. Left out or...
+	Country          *string          `json:"country,omitempty"`
+	CustomerFullName *string          `json:"customerFullName,omitempty"`
+	Description      string           `json:"description"`
+	Name             string           `json:"name"`
+	VAT              *string          `json:"VAT,omitempty"`
+	Zipcode          *string          `json:"zipcode,omitempty"`
 }

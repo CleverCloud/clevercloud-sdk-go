@@ -4,14 +4,14 @@ package models
 
 // MateriaDB A Materia KV database: its cluster, owner, plan, connection host and port, access token and status.
 type MateriaDB struct {
-	ClusterID string `json:"clusterId"` // ID of the Materia KV cluster the database runs on.
-	Host      string `json:"host"`      // Host name to connect to.
-	ID        string `json:"id"`        // Materia KV add-on ID (`kv_…`).
-	Kind      string `json:"kind"`      // Database kind (`KV`).
-	OwnerID   string `json:"ownerId"`   // Owner ID (`user_…` or `orga_…`).
-	Plan      string `json:"plan"`      // Plan of the add-on: `ALPHA` or `BASE`.
-	Port      int    `json:"port"`      // TCP port to connect to.
-	Status    string `json:"status"`    // Status of the add-on (`PROVISIONED` once it is ready to use).
-	Token     string `json:"token"`     // Access token of the database; it is also the password of its Redis-compatible endpoint.
-	TokenID   string `json:"tokenId"`   // ID of the access token.
+	ClusterID string          `json:"clusterId"` // ID of the Materia KV cluster the database runs on.
+	Host      string          `json:"host"`      // Host name to connect to.
+	ID        string          `json:"id"`        // Materia KV add-on ID (`kv_…`).
+	Kind      MateriaDBKind   `json:"kind"`      // Kind of the database.
+	OwnerID   string          `json:"ownerId"`   // Owner ID (`user_…` or `orga_…`).
+	Plan      MateriaDBPlan   `json:"plan"`      // Plan of the add-on.
+	Port      int             `json:"port"`      // TCP port to connect to.
+	Status    MateriaDBStatus `json:"status"`    // Status of the add-on.
+	Token     string          `json:"token"`     // Access token of the database; it is also the password of its Redis-compatible endpoint.
+	TokenID   string          `json:"tokenId"`   // ID of the access token.
 }

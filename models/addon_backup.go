@@ -13,4 +13,5 @@ type AddonBackup struct {
 	EntityID     string            `json:"entity_id"`     // ID the backup service knows the add-on by: not the add-on ID.
 	Filename     string            `json:"filename"`      // Name of the archive file.
 	Status       AddonBackupStatus `json:"status"`        // Status of the backup.
+	Type         ArchiveKind       `json:"type"`          // Kind of the entry: always `archive`.
 }
