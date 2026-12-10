@@ -25,7 +25,7 @@ type ApplicationView struct {
 	OwnerID                   string                 `json:"ownerId"`                   // Identifier of the user or organisation owning the application.
 	RedeployOnLinkedEnvChange bool                   `json:"redeployOnLinkedEnvChange"` // Whether the application is redeployed when the environment of a linked add-on or of an applicatio...
 	SeparateBuild             bool                   `json:"separateBuild"`             // Whether the build runs on its own dedicated instance rather than on the run instance.
-	State                     string                 `json:"state"`                     // Whether the application is meant to be running, and why it may not be.
+	State                     ApplicationState       `json:"state"`                     // Whether the application is meant to be running, and why it may not be.
 	StickySessions            bool                   `json:"stickySessions"`            // Whether the load balancer pins a client to the instance that served it first.
 	Vhosts                    []VhostView            `json:"vhosts"`
 	WebhookSecret             *string                `json:"webhookSecret,omitempty"`

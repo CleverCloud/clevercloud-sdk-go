@@ -2,8 +2,9 @@
 
 package models
 
-// WannabeAddonProviderApi API settings of an add-on provider: its test and production endpoints, its SSO salt and its API p...
+// WannabeAddonProviderApi API settings of an add-on provider: the environment variables its add-ons expose, its test and pr...
 type WannabeAddonProviderApi struct {
+	ConfigVars []string                    `json:"config_vars,omitzero"` // Names of the environment variables the provider's add-ons expose. Each one starts with the provid...
 	Password   *string                     `json:"password,omitempty"`
 	Production *WannabeAddonProviderApiUrl `json:"production,omitempty"`
 	SsoSalt    *string                     `json:"sso_salt,omitempty"`

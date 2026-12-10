@@ -4,8 +4,8 @@ package models
 
 // ClusterLoadBalancer A load balancer in front of the cluster, as embedded in a cluster's detail: its id, flavor, IP ad...
 type ClusterLoadBalancer struct {
-	DomainName string   `json:"domainName"`
-	Flavor     string   `json:"flavor"`
-	ID         string   `json:"id"`
-	Ips        []string `json:"ips"`
+	DomainName string             `json:"domainName"`
+	Flavor     LoadBalancerFlavor `json:"flavor"`
+	ID         string             `json:"id"`
+	Ips        []string           `json:"ips"`
 }

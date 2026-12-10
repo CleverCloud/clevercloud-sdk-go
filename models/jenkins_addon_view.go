@@ -4,18 +4,18 @@ package models
 
 // JenkinsAddonView Add-on details returned to the provider console.
 type JenkinsAddonView struct {
-	AppID           string           `json:"app_id"`                     // App ID.
-	ArtifactoryURL  *string          `json:"artifactory_url,omitempty"`  // Artifactory URL.
-	ArtifactoryUser *string          `json:"artifactory_user,omitempty"` // Artifactory user.
-	CreationDate    string           `json:"creation_date"`              // Creation date.
-	DeletionDate    *string          `json:"deletion_date,omitempty"`    // Deletion date.
-	Features        []JenkinsFeature `json:"features"`                   // Features.
-	Host            string           `json:"host"`                       // Host.
-	ID              string           `json:"id"`                         // ID.
-	OwnerID         *string          `json:"owner_id,omitempty"`         // Owner ID.
-	Plan            string           `json:"plan"`                       // Plan.
-	Status          string           `json:"status"`                     // Status.
-	User            string           `json:"user"`                       // User.
-	Version         string           `json:"version"`                    // Version.
-	Zone            string           `json:"zone"`                       // Zone.
+	AppID           string             `json:"app_id"`                     // App ID.
+	ArtifactoryURL  *string            `json:"artifactory_url,omitempty"`  // Artifactory URL.
+	ArtifactoryUser *string            `json:"artifactory_user,omitempty"` // Artifactory user.
+	CreationDate    string             `json:"creation_date"`              // Creation date.
+	DeletionDate    *string            `json:"deletion_date,omitempty"`    // Deletion date.
+	Features        []JenkinsFeature   `json:"features"`                   // Features.
+	Host            string             `json:"host"`                       // Host.
+	ID              string             `json:"id"`                         // ID.
+	OwnerID         *string            `json:"owner_id,omitempty"`         // Owner ID.
+	Plan            JenkinsPlan        `json:"plan"`                       // Plan.
+	Status          JenkinsAddonStatus `json:"status"`                     // Status.
+	User            string             `json:"user"`                       // User.
+	Version         string             `json:"version"`                    // Version.
+	Zone            string             `json:"zone"`                       // Zone.
 }

@@ -37,14 +37,14 @@ Example:
 x-service: network_group
 operationId: streamNetworkGroupWireguardConfiguration
 */
-func StreamNetworkGroupWireguardConfiguration(ctx context.Context, c *client.Client, tracer trace.Tracer, ownerId string, networkGroupId string, peerId string) client.Response[client.PlainTextString] {
+func StreamNetworkGroupWireguardConfiguration(ctx context.Context, c *client.Client, tracer trace.Tracer, ownerId string, networkGroupId string, peerId string) client.Response[client.Nothing] {
 	ctx, span := tracer.Start(ctx, "streamNetworkGroupWireguardConfiguration", trace.WithAttributes(attribute.String("ownerId", ownerId), attribute.String("networkGroupId", networkGroupId), attribute.String("peerId", peerId)))
 	defer span.End()
 
 	path := utils.Path("/v4/networkgroups/organisations/%s/networkgroups/%s/peers/%s/wireguard/configuration/stream", ownerId, networkGroupId, peerId)
 
 	// Make API call
-	response := client.Get[client.PlainTextString](ctx, c, path, client.WithRequestHeader(apiversion.Header, apiversion.Date))
+	response := client.Get[client.Nothing](ctx, c, path, client.WithRequestHeader(apiversion.Header, apiversion.Date))
 
 	if response.HasError() {
 		span.RecordError(response.Error())

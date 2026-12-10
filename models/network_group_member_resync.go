@@ -2,7 +2,7 @@
 
 package models
 
-// NetworkGroupMemberResync What a member resync found and did: the member and one row per running instance of it.
+// NetworkGroupMemberResync What a member resync found and did: the member, one row per running instance of it, and one `remo...
 type NetworkGroupMemberResync struct {
 	Instances []NetworkGroupInstanceResync `json:"instances"`
 	MemberID  string                       `json:"memberId"`

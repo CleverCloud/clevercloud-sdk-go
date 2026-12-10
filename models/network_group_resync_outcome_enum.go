@@ -10,6 +10,7 @@ const (
 	NetworkGroupResyncOutcomeKeyRequested    NetworkGroupResyncOutcome = "key_requested"
 	NetworkGroupResyncOutcomeCreationStarted NetworkGroupResyncOutcome = "creation_started"
 	NetworkGroupResyncOutcomeSkipped         NetworkGroupResyncOutcome = "skipped"
+	NetworkGroupResyncOutcomeRemoved         NetworkGroupResyncOutcome = "removed"
 )
 
 // String returns the underlying string value

@@ -18,5 +18,5 @@ type SummaryOrgView struct {
 	Name             string                `json:"name"`             // Name of the organisation.
 	Providers        []SummaryProviderView `json:"providers"`        // Add-on providers the organisation owns.
 	Role             string                `json:"role"`             // The user's role in the organisation as stored (e.g. `ADMIN`, `MANAGER`, `DEVELOPER`, `ACCOUNTING`...
-	VatState         string                `json:"vatState"`         // VAT validation state of the organisation.
+	VatState         VatState              `json:"vatState"`         // VAT validation state of the organisation.
 }

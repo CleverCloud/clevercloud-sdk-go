@@ -22,6 +22,6 @@ type OrganisationView struct {
 	IsTrusted        bool          `json:"isTrusted"`                  // Whether the organisation was manually flagged as trusted.
 	Name             string        `json:"name"`                       // Display name of the organisation.
 	VAT              *string       `json:"VAT,omitempty"`              // VAT number of the organisation; `null` when it has no company.
-	VatState         string        `json:"vatState"`                   // State of the VAT number, one of `VALID`, `PENDING_VALIDATION`, `INVALID`, `NOT_NEEDED` (a company...
+	VatState         VatState      `json:"vatState"`                   // State of the VAT number.
 	Zipcode          *string       `json:"zipcode,omitempty"`          // Zip code of the organisation address.
 }

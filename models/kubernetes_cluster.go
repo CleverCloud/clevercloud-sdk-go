@@ -16,6 +16,7 @@ type KubernetesCluster struct {
 	LoadBalancers        []ClusterLoadBalancer        `json:"loadBalancers,omitzero"`        // Load balancers. Detail response only; empty elsewhere.
 	LocationID           *string                      `json:"locationId,omitempty"`          // Deprecated: read `zoneId`. Always the same value as `zoneId`, and `null` exactly when it is.
 	Name                 string                       `json:"name"`                          // Cluster name
+	NetworkGroupID       *string                      `json:"networkGroupId,omitempty"`      // The network group (`ng_<uuid>`) the cluster is attached to: the one given as `networkGroupId` at ...
 	NodeGroups           []ClusterNodeGroup           `json:"nodeGroups,omitzero"`           // Node groups, with their nodes. Detail response only; empty elsewhere.
 	StandaloneNodeGroups []ClusterStandaloneNodeGroup `json:"standaloneNodeGroups,omitzero"` // Standalone node groups. Detail response only; empty elsewhere.
 	Status               ClusterStatusType            `json:"status"`                        // Cluster status

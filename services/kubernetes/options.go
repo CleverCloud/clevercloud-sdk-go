@@ -18,6 +18,7 @@ type Options struct {
 	Status        *[]string `url:"status,omitempty"`
 	Typeparam     *string   `url:"type,omitempty"`
 	Workers       *bool     `url:"workers,omitempty"`
+	Zone          *string   `url:"zone,omitempty"`
 }
 
 // WithAuthorization sets the authorization query parameter
@@ -55,6 +56,13 @@ func WithWorkers(workers bool) Option {
 	}
 }
 
+// WithZone sets the zone query parameter
+func WithZone(zone string) Option {
+	return func(o *Options) {
+		o.Zone = &zone
+	}
+}
+
 // buildQueryString builds a query string from options
 func buildQueryString(opts ...Option) string {
 	options := &Options{}
@@ -79,6 +87,9 @@ func buildQueryString(opts ...Option) string {
 	}
 	if options.Workers != nil {
 		params = append(params, fmt.Sprintf("workers=%t", *options.Workers))
+	}
+	if options.Zone != nil {
+		params = append(params, fmt.Sprintf("zone=%s", url.QueryEscape(*options.Zone)))
 	}
 
 	if len(params) == 0 {
