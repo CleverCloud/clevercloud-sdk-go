@@ -43,14 +43,17 @@ type Report struct {
 	Tagged int
 	// Path parameters declared on behalf of an operation whose template names one it does not.
 	Declared int
+	// Parameters written as a `$ref` to `#/components/parameters/…`, replaced by the
+	// parameter they name.
+	Inlined int
 	// Operations left after normalisation.
 	Kept int
 }
 
 // String is the one-line summary a generator logs.
 func (r Report) String() string {
-	return fmt.Sprintf("%d operations: kept %d, dropped %d with dangling $ref and %d twin spellings, renamed %d duplicate ids, derived x-service for %d, declared %d missing path parameters",
-		r.Operations, r.Kept, r.Dangling, r.Twins, r.Renamed, r.Tagged, r.Declared)
+	return fmt.Sprintf("%d operations: kept %d, dropped %d with dangling $ref and %d twin spellings, renamed %d duplicate ids, derived x-service for %d, declared %d missing path parameters, inlined %d shared parameters",
+		r.Operations, r.Kept, r.Dangling, r.Twins, r.Renamed, r.Tagged, r.Declared, r.Inlined)
 }
 
 // Load reads the document at path and normalises it.
@@ -114,6 +117,7 @@ func Normalize(spec *openapi31.Spec) Report {
 
 	ops := collect(spec)
 	report.Operations = len(ops)
+	inlineParameters(spec, ops, &report)
 
 	var kept []operation
 	for _, op := range ops {
@@ -392,6 +396,77 @@ func assignServices(ops []operation, report *Report) {
 		op.Op.MapOfAnything["x-service"] = service
 		report.Tagged++
 	}
+}
+
+// inlineParameters replaces each parameter an operation writes as a `$ref` to
+// `#/components/parameters/…` with a copy of the parameter it names, the
+// reference's own `description` over the component's. The document publishes the
+// tenant of every `/tenants/{id}` route once, as a shared parameter; the
+// generators read `Parameter` only, and the dangling-reference rule would drop an
+// operation over a reference outside `#/components/schemas/`. A reference to a
+// parameter the document does not define is left as it is, for that rule to drop
+// the operation.
+//
+// The shared parameter is typed by a named scalar schema (`TenantIdOrOwnerId`, a
+// string): that schema is copied in place of its `$ref`, so the argument stays a
+// plain `string` formatted into the path, not a pointer to a model.
+func inlineParameters(spec *openapi31.Spec, ops []operation, report *Report) {
+	if spec.Components == nil || len(spec.Components.Parameters) == 0 {
+		return
+	}
+	for _, op := range ops {
+		for i, p := range op.Op.Parameters {
+			if p.Reference == nil {
+				continue
+			}
+			name, ok := strings.CutPrefix(p.Reference.Ref, "#/components/parameters/")
+			if !ok {
+				continue
+			}
+			shared, ok := spec.Components.Parameters[name]
+			if !ok || shared.Parameter == nil {
+				continue
+			}
+			parameter := *shared.Parameter
+			if p.Reference.Description != nil {
+				parameter.Description = p.Reference.Description
+			}
+			if scalar := scalarSchema(spec, parameter.Schema); scalar != nil {
+				parameter.Schema = scalar
+			}
+			op.Op.Parameters[i] = openapi31.ParameterOrReference{Parameter: &parameter}
+			report.Inlined++
+		}
+	}
+}
+
+// scalarSchema returns a copy of the component schema `schema` references when
+// that component is a plain string, integer, number or boolean, nil otherwise.
+func scalarSchema(spec *openapi31.Spec, schema map[string]any) map[string]any {
+	ref, _ := schema["$ref"].(string)
+	name, ok := strings.CutPrefix(ref, "#/components/schemas/")
+	if !ok {
+		return nil
+	}
+	component, ok := spec.Components.Schemas[name]
+	if !ok {
+		return nil
+	}
+	switch component["type"] {
+	case "string", "integer", "number", "boolean":
+	default:
+		return nil
+	}
+	for _, composite := range []string{"properties", "oneOf", "anyOf", "allOf", "enum"} {
+		if _, ok := component[composite]; ok {
+			return nil
+		}
+	}
+	copied := make(map[string]any, len(component))
+	for key, value := range component {
+		copied[key] = value
+	}
+	return copied
 }
 
 // declarePathParameters adds to each operation the path parameters its template
