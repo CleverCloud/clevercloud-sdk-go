@@ -14,7 +14,7 @@ import (
 /*
 ConfirmAuthMfa Confirm an MFA enrolment
 
-Checks `code`, from the authenticator app, against the pending enrolment and activates the MFA, which becomes the preferred kind when none was set; with `revokeTokens: true`, every other access token of the user is revoked. Returns the recovery codes of the MFA: save them, this response is meant to be the only one that shows them. Requires an almighty token and the account password, base64-encoded, in the `X-Clever-Password` header (401, error id 3029, when missing or wrong). A wrong code answers 400 (error id 3103), no pending enrolment 404.
+Checks `code`, from the authenticator app, against the pending enrolment and activates the MFA, which becomes the preferred kind when none was set; with `revokeTokens: true`, every other access token of the user is revoked, and when that revocation cannot be completed the request answers 500 and enables nothing, so it can be retried with the same enrolment. Returns the recovery codes of the MFA: save them, this response is meant to be the only one that shows them. Requires an almighty token and the account password, base64-encoded, in the `X-Clever-Password` header (401, error id 3029, when missing or wrong). A wrong code answers 400 (error id 3103), no pending enrolment 404.
 
 Parameters:
   - ctx: context for the request

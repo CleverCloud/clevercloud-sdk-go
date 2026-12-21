@@ -6,7 +6,7 @@ package models
 type ApplicationView struct {
 	Appliance                 *string                `json:"appliance,omitempty"` // Name of the appliance repository the application was created from; `null` when the application is...
 	Archived                  bool                   `json:"archived"`            // Whether the application is marked as archived; archived applications are still returned by listings.
-	Branch                    *string                `json:"branch,omitempty"`    // Git branch configured for the application, as set; `null` when none is set.
+	Branch                    string                 `json:"branch"`              // Git branch configured for the application; `master` when none was chosen.
 	BuildFlavor               *Flavor                `json:"buildFlavor,omitempty"`
 	CancelOnPush              bool                   `json:"cancelOnPush"`       // Whether pushing new code cancels a deployment that is still running.
 	CommitID                  *string                `json:"commitId,omitempty"` // Commit the application deploys: the last one pushed to its branch or the one selected on a redepl...
@@ -30,6 +30,6 @@ type ApplicationView struct {
 	Vhosts                    []VhostView            `json:"vhosts"`
 	WebhookSecret             *string                `json:"webhookSecret,omitempty"`
 	WebhookURL                *string                `json:"webhookUrl,omitempty"`
-	Zone                      string                 `json:"zone"`             // Short name of the zone the application runs in, not its display name; empty when the application ...
-	ZoneID                    *string                `json:"zoneId,omitempty"` // Identifier of the zone the application runs in.
+	Zone                      string                 `json:"zone"`   // Short name of the zone the application runs in, not its display name.
+	ZoneID                    string                 `json:"zoneId"` // Identifier of the zone the application runs in.
 }

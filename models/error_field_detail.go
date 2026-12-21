@@ -4,6 +4,6 @@ package models
 
 // ErrorFieldDetail One field's error: the refused value, and why.
 type ErrorFieldDetail struct {
-	Reason *string `json:"reason,omitempty"` // Why the value was refused: `null` when a single field is refused.
+	Reason *string `json:"reason,omitempty"` // Why the value was refused: `null` when a single field is refused, except a refused `Clever-API-Ve...
 	Value  string  `json:"value"`            // The refused value.
 }

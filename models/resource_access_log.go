@@ -12,7 +12,7 @@ type ResourceAccessLog struct {
 	ID          string              `json:"id"`                   // The line's identifier, also the event's `id`: sent back as `Last-Event-ID`, it resumes the stream...
 	InstanceID  *string             `json:"instanceId,omitempty"` // The ID of the instance that served it; absent when the line names none the API recognises.
 	Protocol    *AccessLogProtocol  `json:"protocol,omitempty"`
-	Region      string              `json:"region"`               // Always empty.
+	Region      string              `json:"region"`               // The ID of the region the load balancer runs in; empty when it logged none.
 	RequestID   *string             `json:"requestId,omitempty"`  // The load balancer's identifier of the request; null for a TCP connection.
 	ResourceID  *string             `json:"resourceId,omitempty"` // The ID of the application or add-on that received it; absent when the line names none the API rec...
 	Source      AccessLogPeer       `json:"source"`               // The client.
@@ -20,5 +20,5 @@ type ResourceAccessLog struct {
 	TLS         *AccessLogTls       `json:"tls,omitempty"`
 	Tcp         *AccessLogTcp       `json:"tcp,omitempty"`
 	Transport   *AccessLogTransport `json:"transport,omitempty"`
-	Zone        string              `json:"zone"` // Always empty.
+	Zone        string              `json:"zone"` // The ID of the availability zone the load balancer runs in; empty when it logged none.
 }

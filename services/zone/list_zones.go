@@ -14,7 +14,7 @@ import (
 /*
 ListZones List the available zones
 
-Returns the active zones the caller may deploy to. No credential is required: an anonymous caller gets the public zones, and an OAuth1 caller also gets the private zones granted to their organisations, minus the zones those organisations are restricted from. A repeated or malformed query parameter answers 400 (plain text).
+Returns the active zones the caller may deploy to. No credential is required: an anonymous caller gets the public zones, and an OAuth1 caller also gets the private zones granted to their organisations, minus the zones those organisations are restricted from. An API token that is unknown, expired or malformed answers 401. A repeated or malformed query parameter answers 400 (plain text).
 
 Parameters:
   - ctx: context for the request

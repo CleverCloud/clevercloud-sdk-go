@@ -14,7 +14,7 @@ import (
 /*
 DeleteOauthConsumer Delete an OAuth consumer
 
-Deletes the organisation's OAuth1 consumer; 404 when the organisation has no consumer with this key. Requires the `manage_organisations_services` OAuth right and the `ADMIN` role. Also callable by platform services with administrative rights.
+Deletes the organisation's OAuth1 consumer and revokes every access token it issued; 404 when the organisation has no consumer with this key. Requires the `manage_organisations_services` OAuth right and the `ADMIN` role. Also callable by platform services with administrative rights. When the tokens cannot be revoked the request answers 500 and deletes nothing: it can be retried.
 
 Parameters:
   - ctx: context for the request

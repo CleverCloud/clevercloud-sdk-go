@@ -2,5 +2,5 @@
 
 package models
 
-// NodeGroupName Name of a node group or standalone node: a lowercase RFC 1123 subdomain (labels of letters, digit...
+// NodeGroupName Name of a node group: a lowercase RFC 1123 subdomain (labels of letters, digits and hyphens, sepa...
 type NodeGroupName = string

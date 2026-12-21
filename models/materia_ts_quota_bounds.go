@@ -4,6 +4,7 @@ package models
 
 // MateriaTsQuotaBounds The bounds of the quotas a Materia TS add-on can be created with, one member per creation option.
 type MateriaTsQuotaBounds struct {
-	MaxActiveSeries MateriaTsOptionBounds `json:"maxActiveSeries"` // Distinct series the add-on can write to in a calendar month (UTC).
-	MaxPointsPerDay MateriaTsOptionBounds `json:"maxPointsPerDay"` // Data points the add-on can write per day, enforced as a steady rate of this value divided by 86,4...
+	MaxActiveSeries    MateriaTsOptionBounds `json:"maxActiveSeries"`    // Distinct series the add-on can write to in a calendar month (UTC).
+	MaxPointsPerDay    MateriaTsOptionBounds `json:"maxPointsPerDay"`    // Data points the add-on can write per day, enforced as a steady rate of this value divided by 86,4...
+	TokenRenewalPeriod MateriaTsPeriodBounds `json:"tokenRenewalPeriod"` // How long before they expire the platform renews the add-on's read and write tokens.
 }

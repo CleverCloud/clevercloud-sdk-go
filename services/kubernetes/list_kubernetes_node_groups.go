@@ -15,7 +15,7 @@ import (
 /*
 ListKubernetesNodeGroups List the node groups of a cluster
 
-Returns the cluster's node groups, standalone nodes excluded, whose stored status is in `status` (every status but `DELETED` by default); `currentNodeCount` counts the ready nodes. 404 when the organisation has no such cluster, 400 on an unknown status. Callable by any member of the organisation with a role other than `NONE`, when the organisation has access to Kubernetes; an OAuth1 token must also grant access to organisations. The cluster's node-group operator may also call it with its biscuit, scoped to this cluster.
+Returns the cluster's node groups whose stored status is in `status` (every status but `DELETED` by default); `currentNodeCount` counts the ready nodes. 404 when the organisation has no such cluster, 400 on an unknown status. Callable by any member of the organisation with a role other than `NONE`, when the organisation has access to Kubernetes; an OAuth1 token must also grant access to organisations. The cluster's node-group operator may also call it with its biscuit, scoped to this cluster.
 
 Parameters:
   - ctx: context for the request

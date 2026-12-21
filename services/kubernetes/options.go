@@ -14,7 +14,10 @@ type Option func(*Options)
 // Options holds query parameters for kubernetes operations
 type Options struct {
 	Authorization *string   `url:"authorization,omitempty"`
+	Cursor        *string   `url:"cursor,omitempty"`
 	Limit         *int64    `url:"limit,omitempty"`
+	Offset        *int64    `url:"offset,omitempty"`
+	Paginate      *any      `url:"paginate,omitempty"`
 	Status        *[]string `url:"status,omitempty"`
 	Typeparam     *string   `url:"type,omitempty"`
 	Workers       *bool     `url:"workers,omitempty"`
@@ -28,10 +31,31 @@ func WithAuthorization(authorization string) Option {
 	}
 }
 
+// WithCursor sets the cursor query parameter
+func WithCursor(cursor string) Option {
+	return func(o *Options) {
+		o.Cursor = &cursor
+	}
+}
+
 // WithLimit sets the limit query parameter
 func WithLimit(limit int64) Option {
 	return func(o *Options) {
 		o.Limit = &limit
+	}
+}
+
+// WithOffset sets the offset query parameter
+func WithOffset(offset int64) Option {
+	return func(o *Options) {
+		o.Offset = &offset
+	}
+}
+
+// WithPaginate sets the paginate query parameter
+func WithPaginate(paginate any) Option {
+	return func(o *Options) {
+		o.Paginate = &paginate
 	}
 }
 
@@ -74,8 +98,17 @@ func buildQueryString(opts ...Option) string {
 	if options.Authorization != nil {
 		params = append(params, fmt.Sprintf("authorization=%s", url.QueryEscape(*options.Authorization)))
 	}
+	if options.Cursor != nil {
+		params = append(params, fmt.Sprintf("cursor=%s", url.QueryEscape(*options.Cursor)))
+	}
 	if options.Limit != nil {
 		params = append(params, fmt.Sprintf("limit=%d", *options.Limit))
+	}
+	if options.Offset != nil {
+		params = append(params, fmt.Sprintf("offset=%d", *options.Offset))
+	}
+	if options.Paginate != nil {
+		params = append(params, fmt.Sprintf("paginate=%v", *options.Paginate))
 	}
 	if options.Status != nil {
 		for _, v := range *options.Status {

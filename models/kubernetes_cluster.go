@@ -6,25 +6,25 @@ import "time"
 
 // KubernetesCluster A Kubernetes cluster. The detail response (`GET` of one cluster) also carries `features`, `apiSer...
 type KubernetesCluster struct {
-	APIServerURL         *string                      `json:"apiServerUrl,omitempty"`        // The URL clients reach the cluster's API server at: the `server:` of the default (`LOADBALANCER`) ...
-	CreationDate         time.Time                    `json:"creationDate"`                  // Creation date
-	DeploymentProfileID  *string                      `json:"deploymentProfileId,omitempty"` // The deployment profile the cluster was created with (`kubernetes_deployment_profile_<uuid>`); `nu...
-	Description          *string                      `json:"description,omitempty"`         // Optional description
-	Failure              *FailureCause                `json:"failure,omitempty"`
-	Features             *ClusterFeatures             `json:"features,omitempty"`
-	ID                   string                       `json:"id"`                            // Kubernetes cluster ID (`kubernetes_<ULID>` or `kubernetes_<UUID>`)
-	LoadBalancers        []ClusterLoadBalancer        `json:"loadBalancers,omitzero"`        // Load balancers. Detail response only; empty elsewhere.
-	LocationID           *string                      `json:"locationId,omitempty"`          // Deprecated: read `zoneId`. Always the same value as `zoneId`, and `null` exactly when it is.
-	Name                 string                       `json:"name"`                          // Cluster name
-	NetworkGroupID       *string                      `json:"networkGroupId,omitempty"`      // The network group (`ng_<uuid>`) the cluster is attached to: the one given as `networkGroupId` at ...
-	NodeGroups           []ClusterNodeGroup           `json:"nodeGroups,omitzero"`           // Node groups, with their nodes. Detail response only; empty elsewhere.
-	StandaloneNodeGroups []ClusterStandaloneNodeGroup `json:"standaloneNodeGroups,omitzero"` // Standalone node groups. Detail response only; empty elsewhere.
-	Status               ClusterStatusType            `json:"status"`                        // Cluster status
-	StorageUsageBytes    *int                         `json:"storageUsageBytes,omitempty"`   // Total storage usage in bytes, when known.
-	Tags                 []SemanticTag                `json:"tags"`                          // Semantic tags
-	TenantID             string                       `json:"tenantId"`                      // Owner (organisation) ID
-	TopologyConfig       TopologyConfig               `json:"topologyConfig"`                // Control-plane topology configuration
-	Version              Version                      `json:"version"`                       // Kubernetes version
-	Waiting              *ClusterWaitingView          `json:"waiting,omitempty"`
-	ZoneID               *string                      `json:"zoneId,omitempty"` // The zone (uuid) of the cluster's deployment profile, read at request time; `null` when that profi...
+	APIServerURL        *string                 `json:"apiServerUrl,omitempty"`        // The URL clients reach the cluster's API server at: the `server:` of the default (`LOADBALANCER`) ...
+	CreationDate        time.Time               `json:"creationDate"`                  // Creation date
+	DeploymentProfileID *string                 `json:"deploymentProfileId,omitempty"` // The deployment profile the cluster was created with (`kubernetes_deployment_profile_<uuid>`); `nu...
+	Description         *string                 `json:"description,omitempty"`         // Optional description
+	Failure             *FailureCause           `json:"failure,omitempty"`
+	Features            *ClusterFeatures        `json:"features,omitempty"`
+	ID                  string                  `json:"id"`                          // Kubernetes cluster ID (`kubernetes_<ULID>` or `kubernetes_<UUID>`)
+	LoadBalancers       []ClusterLoadBalancer   `json:"loadBalancers,omitzero"`      // Load balancers. Detail response only; empty elsewhere.
+	LocationID          *string                 `json:"locationId,omitempty"`        // Deprecated: read `zoneId`. Always the same value as `zoneId`, and `null` exactly when it is.
+	Name                string                  `json:"name"`                        // Cluster name
+	NetworkGroupID      *string                 `json:"networkGroupId,omitempty"`    // The network group (`ng_<uuid>`) the cluster is attached to: the one given as `networkGroupId` at ...
+	NodeGroups          []ClusterNodeGroup      `json:"nodeGroups,omitzero"`         // Node groups, with their nodes. Detail response only; empty elsewhere.
+	Quota               *KubernetesClusterQuota `json:"quota,omitempty"`             // The cluster's own quota on its worker nodes. Every response carries it; both ceilings are `null` ...
+	Status              ClusterStatusType       `json:"status"`                      // Cluster status
+	StorageUsageBytes   *int                    `json:"storageUsageBytes,omitempty"` // Total storage usage in bytes, when known.
+	Tags                []SemanticTag           `json:"tags"`                        // Semantic tags
+	TenantID            string                  `json:"tenantId"`                    // Owner (organisation) ID
+	TopologyConfig      TopologyConfig          `json:"topologyConfig"`              // Control-plane topology configuration
+	Version             Version                 `json:"version"`                     // Kubernetes version
+	Waiting             *ClusterWaitingView     `json:"waiting,omitempty"`
+	ZoneID              *string                 `json:"zoneId,omitempty"` // The zone (uuid) of the cluster's deployment profile, read at request time; `null` when that profi...
 }
