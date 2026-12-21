@@ -10,7 +10,8 @@ type ClusterCreationPayload struct {
 	Name                string                     `json:"name"`                     // Cluster name, at most 128 characters. Spaces, tabs, line breaks and other characters up to U+0020...
 	NetworkGroupID      *string                    `json:"networkGroupId,omitempty"` // Network group to attach the cluster to (`ng_` followed by a UUID in its hyphenated form). It must...
 	NodeGroups          []NodeGroupCreationPayload `json:"nodeGroups,omitzero"`      // Initial node groups to create with the cluster, at most 256
-	Tags                []SemanticTag              `json:"tags,omitzero"`            // Semantic tags: at most 64, each at most 256 characters; duplicates are dropped
+	Quota               *KubernetesClusterQuota    `json:"quota,omitempty"`
+	Tags                []SemanticTag              `json:"tags,omitzero"` // Semantic tags: at most 64, each at most 256 characters; duplicates are dropped
 	TopologyConfig      *TopologyConfig            `json:"topologyConfig,omitempty"`
 	Version             *Version                   `json:"version,omitempty"`
 	Zone                *string                    `json:"zone,omitempty"`   // The zone to create in, by name (`par`), as other products' creation requests take it. Optional un...

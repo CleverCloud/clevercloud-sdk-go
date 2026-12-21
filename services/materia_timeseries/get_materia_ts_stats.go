@@ -22,7 +22,7 @@ Parameters:
   - ctx: context for the request
   - client: the Clever Cloud client
   - tracer: OpenTelemetry tracer for observability
-  - id: Tenant of the add-on: its owner, `orga_…` or `user_…` (or `tenant_…`)
+  - id: The tenant: `tenant_<uuid>`, or the `orga_<uuid>` or `user_<uuid>` owner it was converted from
   - materiaTsId: Materia TS add-on ID (`ts_…`)
   - opts: optional query parameters
 

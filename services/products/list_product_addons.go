@@ -14,7 +14,7 @@ import (
 /*
 ListProductAddons List the add-on providers
 
-Returns the add-on catalogue: providers with their plans, features and zones. Without a credential, or with a refused one, it lists the publicly released providers; for an authenticated user, it also lists the alpha providers of their organisations and the private betas they test. `orgaId` reads the catalogue as that organisation, with its granted zones, allowed hidden plans and prices: it requires a credential and membership (403, error id 6200), and an unknown `orgaId` is ignored.
+Returns the add-on catalogue: providers with their plans, features and zones. Without a credential, or with a refused one other than an API token, it lists the publicly released providers (an API token that is unknown, expired or malformed answers 401); for an authenticated user, it also lists the alpha providers of their organisations and the private betas they test. `orgaId` reads the catalogue as that organisation, with its granted zones, allowed hidden plans and prices: it requires a credential and membership (403, error id 6200), and an unknown `orgaId` is ignored.
 
 Parameters:
   - ctx: context for the request

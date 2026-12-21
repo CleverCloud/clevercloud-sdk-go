@@ -14,7 +14,7 @@ import (
 /*
 GetMateriaTsQuotaBounds Get the bounds of the Materia TS quotas
 
-Preview: this operation may still change, breaking changes included, before it becomes generally available. Returns, for each quota a Materia TS add-on can be created with, the lowest and highest accepted value and the value proposed when the option is left empty: `maxActiveSeries`, the distinct series the add-on can write to in a calendar month (UTC), and `maxPointsPerDay`, the data points it can write per day, enforced as a steady rate of that value divided by 86,400 points per second. No authentication is required.
+Preview: this operation may still change, breaking changes included, before it becomes generally available. Returns, for each quota a Materia TS add-on can be created with, the lowest and highest accepted value and the value proposed when the option is left empty: `maxActiveSeries`, the distinct series the add-on can write to in a calendar month (UTC), `maxPointsPerDay`, the data points it can write per day, enforced as a steady rate of that value divided by 86,400 points per second, and `tokenRenewalPeriod`, how long before they expire the platform renews the add-on's read and write tokens, whose bounds and default are ISO 8601 durations. No authentication is required.
 
 Parameters:
   - ctx: context for the request

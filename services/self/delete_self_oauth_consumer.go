@@ -14,7 +14,7 @@ import (
 /*
 DeleteSelfOauthConsumer Delete an OAuth consumer
 
-Deletes one OAuth1 consumer of the user's personal space. Requires the `manage_organisations_services` right (403, error id 6200); an unknown or already deleted key answers 404 (error id 13509).
+Deletes one OAuth1 consumer of the user's personal space and revokes every access token it issued. Requires the `manage_organisations_services` right (403, error id 6200); an unknown or already deleted key answers 404 (error id 13509). When the tokens cannot be revoked the request answers 500 and deletes nothing: it can be retried.
 
 Parameters:
   - ctx: context for the request

@@ -23,7 +23,7 @@ Parameters:
   - tracer: OpenTelemetry tracer for observability
   - ownerId: Owner of the resource: an organisation (`orga_<uuid>`) or a personal space (`user_<uuid>`)
   - applicationId: Application ID (`app_<uuid>`)
-  - kind: Kind of load balancers to list: `default` or `private`. Lowercase only: `DEFAULT` or `PRIVATE` is refused with 401, any other value with 400
+  - kind: Kind of load balancers to list: `default` or `private`. Case-insensitive; any other value is refused with 400
 
 # Returns the operation result or an error
 

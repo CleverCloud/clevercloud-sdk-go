@@ -14,7 +14,7 @@ import (
 /*
 ListProductRuntimes List the instance types you can deploy
 
-Returns the instance types (runtimes) with their versions, flavors and build options. Without a credential it is the public catalogue; for an authenticated user, it also includes the instance types and flavors reserved to their personal space or, with `for`, to that organisation, of which they must be a member (403, error id 6200). A credential refused as expired or invalid (401) reads the public catalogue too, and with `for` so does any refused credential. An unknown `for` is ignored, and a token whose user no longer exists answers 403 (error id 7001).
+Returns the instance types (runtimes) with their versions, flavors and build options. Without a credential it is the public catalogue; for an authenticated user, it also includes the instance types and flavors reserved to their personal space or, with `for`, to that organisation, of which they must be a member (403, error id 6200). A credential refused as expired or invalid (401) reads the public catalogue too, and with `for` so does any refused credential, except an API token that is unknown, expired or malformed: that answers 401. An unknown `for` is ignored, and a token whose user no longer exists answers 403 (error id 7001).
 
 Parameters:
   - ctx: context for the request

@@ -15,7 +15,7 @@ import (
 /*
 GetZone Get a zone
 
-Returns one active zone by name, under the visibility rules of the zone list: no credential is required, and a private zone is found only by an OAuth1 caller whose organisation it is granted to. 404 when the zone is unknown, inactive or not visible to the caller; 400 (plain text) on a repeated or malformed query parameter.
+Returns one active zone by name, under the visibility rules of the zone list: no credential is required, a private zone is found only by an OAuth1 caller whose organisation it is granted to, and an API token that is unknown, expired or malformed answers 401. 404 when the zone is unknown, inactive or not visible to the caller; 400 (plain text) on a repeated or malformed query parameter.
 
 Parameters:
   - ctx: context for the request

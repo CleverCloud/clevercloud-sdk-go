@@ -9,6 +9,7 @@ import (
 	auth "go.clever-cloud.dev/sdk/services/auth"
 	cellar "go.clever-cloud.dev/sdk/services/cellar"
 	configurationprovider "go.clever-cloud.dev/sdk/services/configuration_provider"
+	consolesettings "go.clever-cloud.dev/sdk/services/console_settings"
 	esaddon "go.clever-cloud.dev/sdk/services/es_addon"
 	events "go.clever-cloud.dev/sdk/services/events"
 	github "go.clever-cloud.dev/sdk/services/github"
@@ -23,6 +24,7 @@ import (
 	metabase "go.clever-cloud.dev/sdk/services/metabase"
 	mysqladdon "go.clever-cloud.dev/sdk/services/my_sql_addon"
 	networkgroup "go.clever-cloud.dev/sdk/services/network_group"
+	notices "go.clever-cloud.dev/sdk/services/notices"
 	notifications "go.clever-cloud.dev/sdk/services/notifications"
 	organisations "go.clever-cloud.dev/sdk/services/organisations"
 	otoroshi "go.clever-cloud.dev/sdk/services/otoroshi"
@@ -6055,12 +6057,14 @@ type V4Builder interface {
 	Accesslogs() V4AccesslogsBuilder
 	AddonProviders() V4AddonProvidersBuilder
 	Cellar() V4CellarBuilder
+	Console() V4ConsoleBuilder
 	Kubernetes() V4KubernetesBuilder
 	KubernetesProduct() V4KubernetesProductBuilder
 	LoadBalancers() V4LoadBalancersBuilder
 	Logs() V4LogsBuilder
 	Materia() V4MateriaBuilder
 	Networkgroups() V4NetworkgroupsBuilder
+	Notices() V4NoticesBuilder
 	Products() V4ProductsBuilder
 	Providers() V4ProvidersBuilder
 }
@@ -6088,6 +6092,11 @@ func (b *v4BuilderImpl) AddonProviders() V4AddonProvidersBuilder {
 // Cellar returns Cellar builder
 func (b *v4BuilderImpl) Cellar() V4CellarBuilder {
 	return newV4CellarBuilder(b.sdk)
+}
+
+// Console returns Console builder
+func (b *v4BuilderImpl) Console() V4ConsoleBuilder {
+	return newV4ConsoleBuilder(b.sdk)
 }
 
 // Kubernetes returns Kubernetes builder
@@ -6118,6 +6127,11 @@ func (b *v4BuilderImpl) Materia() V4MateriaBuilder {
 // Networkgroups returns Networkgroups builder
 func (b *v4BuilderImpl) Networkgroups() V4NetworkgroupsBuilder {
 	return newV4NetworkgroupsBuilder(b.sdk)
+}
+
+// Notices returns Notices builder
+func (b *v4BuilderImpl) Notices() V4NoticesBuilder {
+	return newV4NoticesBuilder(b.sdk)
 }
 
 // Products returns Products builder
@@ -8870,6 +8884,88 @@ func (b *v4CellarOrganisationsOwneridCellarCellaridCredentialsCfgBuilderImpl) Ge
 	return cellar.GetCellarCredentialsFile(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.cellarid)
 }
 
+// V4ConsoleBuilder provides access to operations
+type V4ConsoleBuilder interface {
+	Settings() V4ConsoleSettingsBuilder
+}
+
+// v4ConsoleBuilderImpl implements V4ConsoleBuilder
+type v4ConsoleBuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4ConsoleBuilder creates a new V4ConsoleBuilder
+func newV4ConsoleBuilder(sdk *sdkImpl) V4ConsoleBuilder {
+	return &v4ConsoleBuilderImpl{sdk: sdk}
+}
+
+// Settings returns Settings builder
+func (b *v4ConsoleBuilderImpl) Settings() V4ConsoleSettingsBuilder {
+	return newV4ConsoleSettingsBuilder(b.sdk)
+}
+
+// V4ConsoleSettingsBuilder provides access to operations
+type V4ConsoleSettingsBuilder interface {
+	Name(name string) V4ConsoleSettingsNameBuilder
+	ListConsoleSettings(ctx context.Context, opts ...consolesettings.Option) client.Response[[]models.SettingView]
+}
+
+// v4ConsoleSettingsBuilderImpl implements V4ConsoleSettingsBuilder
+type v4ConsoleSettingsBuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4ConsoleSettingsBuilder creates a new V4ConsoleSettingsBuilder
+func newV4ConsoleSettingsBuilder(sdk *sdkImpl) V4ConsoleSettingsBuilder {
+	return &v4ConsoleSettingsBuilderImpl{sdk: sdk}
+}
+
+// Name returns builder for name
+func (b *v4ConsoleSettingsBuilderImpl) Name(name string) V4ConsoleSettingsNameBuilder {
+	return newV4ConsoleSettingsNameBuilder(b.sdk, name)
+}
+
+// ListConsoleSettings calls console_settings.ListConsoleSettings
+func (b *v4ConsoleSettingsBuilderImpl) ListConsoleSettings(ctx context.Context, opts ...consolesettings.Option) client.Response[[]models.SettingView] {
+	return consolesettings.ListConsoleSettings(ctx, b.sdk.Client(), b.sdk.Tracer(), opts...)
+}
+
+// V4ConsoleSettingsNameBuilder provides access to operations
+type V4ConsoleSettingsNameBuilder interface {
+	DeleteConsoleSetting(ctx context.Context, opts ...consolesettings.Option) client.Response[client.Nothing]
+	GetConsoleSetting(ctx context.Context, opts ...consolesettings.Option) client.Response[models.SettingView]
+	SetConsoleSetting(ctx context.Context, opts ...consolesettings.Option) client.Response[client.Nothing]
+}
+
+// v4ConsoleSettingsNameBuilderImpl implements V4ConsoleSettingsNameBuilder
+type v4ConsoleSettingsNameBuilderImpl struct {
+	sdk  *sdkImpl
+	name string
+}
+
+// newV4ConsoleSettingsNameBuilder creates a new V4ConsoleSettingsNameBuilder
+func newV4ConsoleSettingsNameBuilder(sdk *sdkImpl, name string) V4ConsoleSettingsNameBuilder {
+	return &v4ConsoleSettingsNameBuilderImpl{
+		name: name,
+		sdk:  sdk,
+	}
+}
+
+// DeleteConsoleSetting calls console_settings.DeleteConsoleSetting
+func (b *v4ConsoleSettingsNameBuilderImpl) DeleteConsoleSetting(ctx context.Context, opts ...consolesettings.Option) client.Response[client.Nothing] {
+	return consolesettings.DeleteConsoleSetting(ctx, b.sdk.Client(), b.sdk.Tracer(), b.name, opts...)
+}
+
+// GetConsoleSetting calls console_settings.GetConsoleSetting
+func (b *v4ConsoleSettingsNameBuilderImpl) GetConsoleSetting(ctx context.Context, opts ...consolesettings.Option) client.Response[models.SettingView] {
+	return consolesettings.GetConsoleSetting(ctx, b.sdk.Client(), b.sdk.Tracer(), b.name, opts...)
+}
+
+// SetConsoleSetting calls console_settings.SetConsoleSetting
+func (b *v4ConsoleSettingsNameBuilderImpl) SetConsoleSetting(ctx context.Context, opts ...consolesettings.Option) client.Response[client.Nothing] {
+	return consolesettings.SetConsoleSetting(ctx, b.sdk.Client(), b.sdk.Tracer(), b.name, opts...)
+}
+
 // V4KubernetesBuilder provides access to operations
 type V4KubernetesBuilder interface {
 	Organisations() V4KubernetesOrganisationsBuilder
@@ -9014,11 +9110,9 @@ type V4KubernetesOrganisationsOwneridClustersKubernetesidBuilder interface {
 	Kubeconfig() V4KubernetesOrganisationsOwneridClustersKubernetesidKubeconfigBuilder
 	KubeconfigYAML() V4KubernetesOrganisationsOwneridClustersKubernetesidKubeconfigYAMLBuilder
 	NodeGroups() V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsBuilder
-	Nodes() V4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilder
 	Plugins() V4KubernetesOrganisationsOwneridClustersKubernetesidPluginsBuilder
 	Redeploy() V4KubernetesOrganisationsOwneridClustersKubernetesidRedeployBuilder
 	Resume() V4KubernetesOrganisationsOwneridClustersKubernetesidResumeBuilder
-	SniMigration() V4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilder
 	Tags() V4KubernetesOrganisationsOwneridClustersKubernetesidTagsBuilder
 	Version() V4KubernetesOrganisationsOwneridClustersKubernetesidVersionBuilder
 	DeleteKubernetesCluster(ctx context.Context) client.Response[models.KubernetesCluster]
@@ -9072,11 +9166,6 @@ func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidBuilderImpl) NodeGr
 	return newV4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsBuilder(b.sdk, b.ownerid, b.kubernetesid)
 }
 
-// Nodes returns Nodes builder
-func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidBuilderImpl) Nodes() V4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilder {
-	return newV4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilder(b.sdk, b.ownerid, b.kubernetesid)
-}
-
 // Plugins returns Plugins builder
 func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidBuilderImpl) Plugins() V4KubernetesOrganisationsOwneridClustersKubernetesidPluginsBuilder {
 	return newV4KubernetesOrganisationsOwneridClustersKubernetesidPluginsBuilder(b.sdk, b.ownerid, b.kubernetesid)
@@ -9090,11 +9179,6 @@ func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidBuilderImpl) Redepl
 // Resume returns Resume builder
 func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidBuilderImpl) Resume() V4KubernetesOrganisationsOwneridClustersKubernetesidResumeBuilder {
 	return newV4KubernetesOrganisationsOwneridClustersKubernetesidResumeBuilder(b.sdk, b.ownerid, b.kubernetesid)
-}
-
-// SniMigration returns SniMigration builder
-func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidBuilderImpl) SniMigration() V4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilder {
-	return newV4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilder(b.sdk, b.ownerid, b.kubernetesid)
 }
 
 // Tags returns Tags builder
@@ -9344,7 +9428,7 @@ func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsBuilderIm
 
 // V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidBuilder provides access to operations
 type V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidBuilder interface {
-	Resume() V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilder
+	Nodes() V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilder
 	DeleteKubernetesNodeGroup(ctx context.Context) client.Response[models.NodeGroup]
 	GetKubernetesNodeGroup(ctx context.Context) client.Response[models.NodeGroup]
 	UpdateKubernetesNodeGroup(ctx context.Context, request *models.NodeGroupPatchPayload) client.Response[models.NodeGroup]
@@ -9368,9 +9452,9 @@ func newV4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupi
 	}
 }
 
-// Resume returns Resume builder
-func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidBuilderImpl) Resume() V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilder {
-	return newV4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilder(b.sdk, b.ownerid, b.kubernetesid, b.nodegroupid)
+// Nodes returns Nodes builder
+func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidBuilderImpl) Nodes() V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilder {
+	return newV4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilder(b.sdk, b.ownerid, b.kubernetesid, b.nodegroupid)
 }
 
 // DeleteKubernetesNodeGroup calls kubernetes.DeleteKubernetesNodeGroup
@@ -9388,22 +9472,22 @@ func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroup
 	return kubernetes.UpdateKubernetesNodeGroup(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.kubernetesid, b.nodegroupid, request)
 }
 
-// V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilder provides access to operations
-type V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilder interface {
-	ResumeKubernetesNodeGroup(ctx context.Context) client.Response[models.NodeGroup]
+// V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilder provides access to operations
+type V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilder interface {
+	ListKubernetesNodeGroupNodes(ctx context.Context, opts ...kubernetes.Option) client.Response[models.NodeGroupNodeList]
 }
 
-// v4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilderImpl implements V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilder
-type v4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilderImpl struct {
+// v4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilderImpl implements V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilder
+type v4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilderImpl struct {
 	sdk          *sdkImpl
 	ownerid      string
 	kubernetesid string
 	nodegroupid  string
 }
 
-// newV4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilder creates a new V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilder
-func newV4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilder(sdk *sdkImpl, ownerid string, kubernetesid string, nodegroupid string) V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilder {
-	return &v4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilderImpl{
+// newV4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilder creates a new V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilder
+func newV4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilder(sdk *sdkImpl, ownerid string, kubernetesid string, nodegroupid string) V4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilder {
+	return &v4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilderImpl{
 		kubernetesid: kubernetesid,
 		nodegroupid:  nodegroupid,
 		ownerid:      ownerid,
@@ -9411,81 +9495,9 @@ func newV4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupi
 	}
 }
 
-// ResumeKubernetesNodeGroup calls kubernetes.ResumeKubernetesNodeGroup
-func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidResumeBuilderImpl) ResumeKubernetesNodeGroup(ctx context.Context) client.Response[models.NodeGroup] {
-	return kubernetes.ResumeKubernetesNodeGroup(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.kubernetesid, b.nodegroupid)
-}
-
-// V4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilder provides access to operations
-type V4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilder interface {
-	Nodeid(nodeid string) V4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilder
-	ListKubernetesNodes(ctx context.Context) client.Response[[]models.StandaloneNode]
-	CreateKubernetesNode(ctx context.Context, request *models.WannabeStandaloneNode) client.Response[models.StandaloneNode]
-}
-
-// v4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilderImpl implements V4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilder
-type v4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilderImpl struct {
-	sdk          *sdkImpl
-	ownerid      string
-	kubernetesid string
-}
-
-// newV4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilder creates a new V4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilder
-func newV4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilder(sdk *sdkImpl, ownerid string, kubernetesid string) V4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilder {
-	return &v4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilderImpl{
-		kubernetesid: kubernetesid,
-		ownerid:      ownerid,
-		sdk:          sdk,
-	}
-}
-
-// Nodeid returns builder for nodeid
-func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilderImpl) Nodeid(nodeid string) V4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilder {
-	return newV4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilder(b.sdk, b.ownerid, b.kubernetesid, nodeid)
-}
-
-// ListKubernetesNodes calls kubernetes.ListKubernetesNodes
-func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilderImpl) ListKubernetesNodes(ctx context.Context) client.Response[[]models.StandaloneNode] {
-	return kubernetes.ListKubernetesNodes(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.kubernetesid)
-}
-
-// CreateKubernetesNode calls kubernetes.CreateKubernetesNode
-func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidNodesBuilderImpl) CreateKubernetesNode(ctx context.Context, request *models.WannabeStandaloneNode) client.Response[models.StandaloneNode] {
-	return kubernetes.CreateKubernetesNode(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.kubernetesid, request)
-}
-
-// V4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilder provides access to operations
-type V4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilder interface {
-	DeleteKubernetesNode(ctx context.Context) client.Response[models.StandaloneNode]
-	GetKubernetesNode(ctx context.Context) client.Response[models.StandaloneNode]
-}
-
-// v4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilderImpl implements V4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilder
-type v4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilderImpl struct {
-	sdk          *sdkImpl
-	ownerid      string
-	kubernetesid string
-	nodeid       string
-}
-
-// newV4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilder creates a new V4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilder
-func newV4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilder(sdk *sdkImpl, ownerid string, kubernetesid string, nodeid string) V4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilder {
-	return &v4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilderImpl{
-		kubernetesid: kubernetesid,
-		nodeid:       nodeid,
-		ownerid:      ownerid,
-		sdk:          sdk,
-	}
-}
-
-// DeleteKubernetesNode calls kubernetes.DeleteKubernetesNode
-func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilderImpl) DeleteKubernetesNode(ctx context.Context) client.Response[models.StandaloneNode] {
-	return kubernetes.DeleteKubernetesNode(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.kubernetesid, b.nodeid)
-}
-
-// GetKubernetesNode calls kubernetes.GetKubernetesNode
-func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidNodesNodeidBuilderImpl) GetKubernetesNode(ctx context.Context) client.Response[models.StandaloneNode] {
-	return kubernetes.GetKubernetesNode(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.kubernetesid, b.nodeid)
+// ListKubernetesNodeGroupNodes calls kubernetes.ListKubernetesNodeGroupNodes
+func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidNodeGroupsNodegroupidNodesBuilderImpl) ListKubernetesNodeGroupNodes(ctx context.Context, opts ...kubernetes.Option) client.Response[models.NodeGroupNodeList] {
+	return kubernetes.ListKubernetesNodeGroupNodes(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.kubernetesid, b.nodegroupid, opts...)
 }
 
 // V4KubernetesOrganisationsOwneridClustersKubernetesidPluginsBuilder provides access to operations
@@ -9590,32 +9602,6 @@ func newV4KubernetesOrganisationsOwneridClustersKubernetesidResumeBuilder(sdk *s
 // ResumeKubernetesCluster calls kubernetes.ResumeKubernetesCluster
 func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidResumeBuilderImpl) ResumeKubernetesCluster(ctx context.Context, request *models.ResumeClusterPayload) client.Response[models.KubernetesCluster] {
 	return kubernetes.ResumeKubernetesCluster(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.kubernetesid, request)
-}
-
-// V4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilder provides access to operations
-type V4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilder interface {
-	MigrateKubernetesClusterSni(ctx context.Context) client.Response[models.KubernetesCluster]
-}
-
-// v4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilderImpl implements V4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilder
-type v4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilderImpl struct {
-	sdk          *sdkImpl
-	ownerid      string
-	kubernetesid string
-}
-
-// newV4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilder creates a new V4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilder
-func newV4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilder(sdk *sdkImpl, ownerid string, kubernetesid string) V4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilder {
-	return &v4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilderImpl{
-		kubernetesid: kubernetesid,
-		ownerid:      ownerid,
-		sdk:          sdk,
-	}
-}
-
-// MigrateKubernetesClusterSni calls kubernetes.MigrateKubernetesClusterSni
-func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidSniMigrationBuilderImpl) MigrateKubernetesClusterSni(ctx context.Context) client.Response[models.KubernetesCluster] {
-	return kubernetes.MigrateKubernetesClusterSni(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.kubernetesid)
 }
 
 // V4KubernetesOrganisationsOwneridClustersKubernetesidTagsBuilder provides access to operations
@@ -11166,6 +11152,272 @@ func newV4NetworkgroupsOrganisationsOwneridNetworkgroupsSearchBuilder(sdk *sdkIm
 // SearchNetworkGroup calls network_group.SearchNetworkGroup
 func (b *v4NetworkgroupsOrganisationsOwneridNetworkgroupsSearchBuilderImpl) SearchNetworkGroup(ctx context.Context, opts ...networkgroup.Option) client.Response[[]models.NetworkGroupComponent] {
 	return networkgroup.SearchNetworkGroup(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, opts...)
+}
+
+// V4NoticesBuilder provides access to operations
+type V4NoticesBuilder interface {
+	AddonCreationConfiguration() V4NoticesAddonCreationConfigurationBuilder
+	AddonCreationList() V4NoticesAddonCreationListBuilder
+	Addons() V4NoticesAddonsBuilder
+	Applications() V4NoticesApplicationsBuilder
+	Home() V4NoticesHomeBuilder
+	Organisations() V4NoticesOrganisationsBuilder
+}
+
+// v4NoticesBuilderImpl implements V4NoticesBuilder
+type v4NoticesBuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4NoticesBuilder creates a new V4NoticesBuilder
+func newV4NoticesBuilder(sdk *sdkImpl) V4NoticesBuilder {
+	return &v4NoticesBuilderImpl{sdk: sdk}
+}
+
+// AddonCreationConfiguration returns AddonCreationConfiguration builder
+func (b *v4NoticesBuilderImpl) AddonCreationConfiguration() V4NoticesAddonCreationConfigurationBuilder {
+	return newV4NoticesAddonCreationConfigurationBuilder(b.sdk)
+}
+
+// AddonCreationList returns AddonCreationList builder
+func (b *v4NoticesBuilderImpl) AddonCreationList() V4NoticesAddonCreationListBuilder {
+	return newV4NoticesAddonCreationListBuilder(b.sdk)
+}
+
+// Addons returns Addons builder
+func (b *v4NoticesBuilderImpl) Addons() V4NoticesAddonsBuilder {
+	return newV4NoticesAddonsBuilder(b.sdk)
+}
+
+// Applications returns Applications builder
+func (b *v4NoticesBuilderImpl) Applications() V4NoticesApplicationsBuilder {
+	return newV4NoticesApplicationsBuilder(b.sdk)
+}
+
+// Home returns Home builder
+func (b *v4NoticesBuilderImpl) Home() V4NoticesHomeBuilder {
+	return newV4NoticesHomeBuilder(b.sdk)
+}
+
+// Organisations returns Organisations builder
+func (b *v4NoticesBuilderImpl) Organisations() V4NoticesOrganisationsBuilder {
+	return newV4NoticesOrganisationsBuilder(b.sdk)
+}
+
+// V4NoticesAddonCreationConfigurationBuilder provides access to operations
+type V4NoticesAddonCreationConfigurationBuilder interface {
+	ProviderID(providerID string) V4NoticesAddonCreationConfigurationProviderIDBuilder
+}
+
+// v4NoticesAddonCreationConfigurationBuilderImpl implements V4NoticesAddonCreationConfigurationBuilder
+type v4NoticesAddonCreationConfigurationBuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4NoticesAddonCreationConfigurationBuilder creates a new V4NoticesAddonCreationConfigurationBuilder
+func newV4NoticesAddonCreationConfigurationBuilder(sdk *sdkImpl) V4NoticesAddonCreationConfigurationBuilder {
+	return &v4NoticesAddonCreationConfigurationBuilderImpl{sdk: sdk}
+}
+
+// ProviderID returns builder for providerID
+func (b *v4NoticesAddonCreationConfigurationBuilderImpl) ProviderID(providerID string) V4NoticesAddonCreationConfigurationProviderIDBuilder {
+	return newV4NoticesAddonCreationConfigurationProviderIDBuilder(b.sdk, providerID)
+}
+
+// V4NoticesAddonCreationConfigurationProviderIDBuilder provides access to operations
+type V4NoticesAddonCreationConfigurationProviderIDBuilder interface {
+	ListAddonProviderCreationNotices(ctx context.Context, opts ...notices.Option) client.Response[[]models.NoticeView]
+}
+
+// v4NoticesAddonCreationConfigurationProviderIDBuilderImpl implements V4NoticesAddonCreationConfigurationProviderIDBuilder
+type v4NoticesAddonCreationConfigurationProviderIDBuilderImpl struct {
+	sdk        *sdkImpl
+	providerID string
+}
+
+// newV4NoticesAddonCreationConfigurationProviderIDBuilder creates a new V4NoticesAddonCreationConfigurationProviderIDBuilder
+func newV4NoticesAddonCreationConfigurationProviderIDBuilder(sdk *sdkImpl, providerID string) V4NoticesAddonCreationConfigurationProviderIDBuilder {
+	return &v4NoticesAddonCreationConfigurationProviderIDBuilderImpl{
+		providerID: providerID,
+		sdk:        sdk,
+	}
+}
+
+// ListAddonProviderCreationNotices calls notices.ListAddonProviderCreationNotices
+func (b *v4NoticesAddonCreationConfigurationProviderIDBuilderImpl) ListAddonProviderCreationNotices(ctx context.Context, opts ...notices.Option) client.Response[[]models.NoticeView] {
+	return notices.ListAddonProviderCreationNotices(ctx, b.sdk.Client(), b.sdk.Tracer(), b.providerID, opts...)
+}
+
+// V4NoticesAddonCreationListBuilder provides access to operations
+type V4NoticesAddonCreationListBuilder interface {
+	ListAddonCreationNotices(ctx context.Context, opts ...notices.Option) client.Response[[]models.ProviderNoticeView]
+}
+
+// v4NoticesAddonCreationListBuilderImpl implements V4NoticesAddonCreationListBuilder
+type v4NoticesAddonCreationListBuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4NoticesAddonCreationListBuilder creates a new V4NoticesAddonCreationListBuilder
+func newV4NoticesAddonCreationListBuilder(sdk *sdkImpl) V4NoticesAddonCreationListBuilder {
+	return &v4NoticesAddonCreationListBuilderImpl{sdk: sdk}
+}
+
+// ListAddonCreationNotices calls notices.ListAddonCreationNotices
+func (b *v4NoticesAddonCreationListBuilderImpl) ListAddonCreationNotices(ctx context.Context, opts ...notices.Option) client.Response[[]models.ProviderNoticeView] {
+	return notices.ListAddonCreationNotices(ctx, b.sdk.Client(), b.sdk.Tracer(), opts...)
+}
+
+// V4NoticesAddonsBuilder provides access to operations
+type V4NoticesAddonsBuilder interface {
+	AddonID(addonID string) V4NoticesAddonsAddonIDBuilder
+}
+
+// v4NoticesAddonsBuilderImpl implements V4NoticesAddonsBuilder
+type v4NoticesAddonsBuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4NoticesAddonsBuilder creates a new V4NoticesAddonsBuilder
+func newV4NoticesAddonsBuilder(sdk *sdkImpl) V4NoticesAddonsBuilder {
+	return &v4NoticesAddonsBuilderImpl{sdk: sdk}
+}
+
+// AddonID returns builder for addonID
+func (b *v4NoticesAddonsBuilderImpl) AddonID(addonID string) V4NoticesAddonsAddonIDBuilder {
+	return newV4NoticesAddonsAddonIDBuilder(b.sdk, addonID)
+}
+
+// V4NoticesAddonsAddonIDBuilder provides access to operations
+type V4NoticesAddonsAddonIDBuilder interface {
+	ListAddonNotices(ctx context.Context) client.Response[[]models.NoticeView]
+}
+
+// v4NoticesAddonsAddonIDBuilderImpl implements V4NoticesAddonsAddonIDBuilder
+type v4NoticesAddonsAddonIDBuilderImpl struct {
+	sdk     *sdkImpl
+	addonID string
+}
+
+// newV4NoticesAddonsAddonIDBuilder creates a new V4NoticesAddonsAddonIDBuilder
+func newV4NoticesAddonsAddonIDBuilder(sdk *sdkImpl, addonID string) V4NoticesAddonsAddonIDBuilder {
+	return &v4NoticesAddonsAddonIDBuilderImpl{
+		addonID: addonID,
+		sdk:     sdk,
+	}
+}
+
+// ListAddonNotices calls notices.ListAddonNotices
+func (b *v4NoticesAddonsAddonIDBuilderImpl) ListAddonNotices(ctx context.Context) client.Response[[]models.NoticeView] {
+	return notices.ListAddonNotices(ctx, b.sdk.Client(), b.sdk.Tracer(), b.addonID)
+}
+
+// V4NoticesApplicationsBuilder provides access to operations
+type V4NoticesApplicationsBuilder interface {
+	AppID(appID string) V4NoticesApplicationsAppIDBuilder
+}
+
+// v4NoticesApplicationsBuilderImpl implements V4NoticesApplicationsBuilder
+type v4NoticesApplicationsBuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4NoticesApplicationsBuilder creates a new V4NoticesApplicationsBuilder
+func newV4NoticesApplicationsBuilder(sdk *sdkImpl) V4NoticesApplicationsBuilder {
+	return &v4NoticesApplicationsBuilderImpl{sdk: sdk}
+}
+
+// AppID returns builder for appID
+func (b *v4NoticesApplicationsBuilderImpl) AppID(appID string) V4NoticesApplicationsAppIDBuilder {
+	return newV4NoticesApplicationsAppIDBuilder(b.sdk, appID)
+}
+
+// V4NoticesApplicationsAppIDBuilder provides access to operations
+type V4NoticesApplicationsAppIDBuilder interface {
+	ListApplicationNotices(ctx context.Context) client.Response[[]models.NoticeView]
+}
+
+// v4NoticesApplicationsAppIDBuilderImpl implements V4NoticesApplicationsAppIDBuilder
+type v4NoticesApplicationsAppIDBuilderImpl struct {
+	sdk   *sdkImpl
+	appID string
+}
+
+// newV4NoticesApplicationsAppIDBuilder creates a new V4NoticesApplicationsAppIDBuilder
+func newV4NoticesApplicationsAppIDBuilder(sdk *sdkImpl, appID string) V4NoticesApplicationsAppIDBuilder {
+	return &v4NoticesApplicationsAppIDBuilderImpl{
+		appID: appID,
+		sdk:   sdk,
+	}
+}
+
+// ListApplicationNotices calls notices.ListApplicationNotices
+func (b *v4NoticesApplicationsAppIDBuilderImpl) ListApplicationNotices(ctx context.Context) client.Response[[]models.NoticeView] {
+	return notices.ListApplicationNotices(ctx, b.sdk.Client(), b.sdk.Tracer(), b.appID)
+}
+
+// V4NoticesHomeBuilder provides access to operations
+type V4NoticesHomeBuilder interface {
+	ListHomeNotices(ctx context.Context) client.Response[[]models.NoticeView]
+}
+
+// v4NoticesHomeBuilderImpl implements V4NoticesHomeBuilder
+type v4NoticesHomeBuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4NoticesHomeBuilder creates a new V4NoticesHomeBuilder
+func newV4NoticesHomeBuilder(sdk *sdkImpl) V4NoticesHomeBuilder {
+	return &v4NoticesHomeBuilderImpl{sdk: sdk}
+}
+
+// ListHomeNotices calls notices.ListHomeNotices
+func (b *v4NoticesHomeBuilderImpl) ListHomeNotices(ctx context.Context) client.Response[[]models.NoticeView] {
+	return notices.ListHomeNotices(ctx, b.sdk.Client(), b.sdk.Tracer())
+}
+
+// V4NoticesOrganisationsBuilder provides access to operations
+type V4NoticesOrganisationsBuilder interface {
+	OrgID(orgID string) V4NoticesOrganisationsOrgIDBuilder
+}
+
+// v4NoticesOrganisationsBuilderImpl implements V4NoticesOrganisationsBuilder
+type v4NoticesOrganisationsBuilderImpl struct {
+	sdk *sdkImpl
+}
+
+// newV4NoticesOrganisationsBuilder creates a new V4NoticesOrganisationsBuilder
+func newV4NoticesOrganisationsBuilder(sdk *sdkImpl) V4NoticesOrganisationsBuilder {
+	return &v4NoticesOrganisationsBuilderImpl{sdk: sdk}
+}
+
+// OrgID returns builder for orgID
+func (b *v4NoticesOrganisationsBuilderImpl) OrgID(orgID string) V4NoticesOrganisationsOrgIDBuilder {
+	return newV4NoticesOrganisationsOrgIDBuilder(b.sdk, orgID)
+}
+
+// V4NoticesOrganisationsOrgIDBuilder provides access to operations
+type V4NoticesOrganisationsOrgIDBuilder interface {
+	ListOrganisationNotices(ctx context.Context) client.Response[[]models.NoticeView]
+}
+
+// v4NoticesOrganisationsOrgIDBuilderImpl implements V4NoticesOrganisationsOrgIDBuilder
+type v4NoticesOrganisationsOrgIDBuilderImpl struct {
+	sdk   *sdkImpl
+	orgID string
+}
+
+// newV4NoticesOrganisationsOrgIDBuilder creates a new V4NoticesOrganisationsOrgIDBuilder
+func newV4NoticesOrganisationsOrgIDBuilder(sdk *sdkImpl, orgID string) V4NoticesOrganisationsOrgIDBuilder {
+	return &v4NoticesOrganisationsOrgIDBuilderImpl{
+		orgID: orgID,
+		sdk:   sdk,
+	}
+}
+
+// ListOrganisationNotices calls notices.ListOrganisationNotices
+func (b *v4NoticesOrganisationsOrgIDBuilderImpl) ListOrganisationNotices(ctx context.Context) client.Response[[]models.NoticeView] {
+	return notices.ListOrganisationNotices(ctx, b.sdk.Client(), b.sdk.Tracer(), b.orgID)
 }
 
 // V4ProductsBuilder provides access to operations

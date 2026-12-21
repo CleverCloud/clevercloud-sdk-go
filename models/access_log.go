@@ -13,12 +13,12 @@ type AccessLog struct {
 	ID            string              `json:"id"`         // The line's identifier, also the event's `id`: sent back as `Last-Event-ID`, it resumes the stream...
 	InstanceID    string              `json:"instanceId"` // The ID of the instance that served it; the nil UUID when the line names none the API recognises.
 	Protocol      *AccessLogProtocol  `json:"protocol,omitempty"`
-	Region        string              `json:"region"`              // Always empty.
+	Region        string              `json:"region"`              // The ID of the region the load balancer runs in; empty when it logged none.
 	RequestID     *string             `json:"requestId,omitempty"` // The load balancer's identifier of the request; null for a TCP connection.
 	Source        AccessLogPeer       `json:"source"`              // The client.
 	Ssh           *AccessLogSsh       `json:"ssh,omitempty"`
 	TLS           *AccessLogTls       `json:"tls,omitempty"`
 	Tcp           *AccessLogTcp       `json:"tcp,omitempty"`
 	Transport     *AccessLogTransport `json:"transport,omitempty"`
-	Zone          string              `json:"zone"` // Always empty.
+	Zone          string              `json:"zone"` // The ID of the availability zone the load balancer runs in; empty when it logged none.
 }
