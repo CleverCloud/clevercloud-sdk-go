@@ -8,19 +8,20 @@ import "time"
 type LogExport struct {
 	Accesslogs    bool                 `json:"accesslogs"` // Whether HTTP access logs are exported.
 	Archive       *LogExportArchive    `json:"archive"`
-	ArchiveSha256 string               `json:"archiveSha256"` // Hex SHA-256 of the archive once `DONE` or `PARTIAL`, to check the download against.
-	ArchiveSize   int                  `json:"archiveSize"`   // Size of the archive in bytes once `DONE` or `PARTIAL`, compressed as it is downloaded.
+	ArchiveSha256 string               `json:"archiveSha256"` // Hex SHA-256 of the archive once `DONE` or `PARTIAL`, to check the download against; `null` when t...
+	ArchiveSize   int                  `json:"archiveSize"`   // Size of the archive in bytes once `DONE` or `PARTIAL`, compressed as it is downloaded; of all its...
 	Color         bool                 `json:"color"`         // Whether the log lines keep their colours, as asked.
 	CreatedAt     time.Time            `json:"createdAt"`     // When the export was asked, as an RFC 3339 date.
 	Error         string               `json:"error"`         // Why the export failed, in one sentence; on a `PARTIAL` export, how many items are missing from th...
 	ExpiresAt     time.Time            `json:"expiresAt"`     // When the archive is deleted from storage and the export turns `EXPIRED`.
 	FileFormat    *LogExportFileFormat `json:"fileFormat"`
-	FileName      string               `json:"fileName"`   // The archive's file name once `DONE` or `PARTIAL`.
+	FileName      string               `json:"fileName"`   // The archive's file name once `DONE` or `PARTIAL`; `null` when the export is cut into several part...
 	FinishedAt    time.Time            `json:"finishedAt"` // When the export reached a final status, as an RFC 3339 date; `null` until then.
 	ID            string               `json:"id"`         // The export's identifier (`export_<uuid>`), to fetch, download or delete it with.
 	Items         []LogExportItem      `json:"items"`      // One per (resource, kind) on a fetch; always empty in a listing.
 	Logs          bool                 `json:"logs"`       // Whether runtime logs are exported.
 	OwnerID       string               `json:"ownerId"`    // The owner of the export, as resolved from the path: an organisation (`orga_…`) or a personal spac...
+	Parts         []LogExportPart      `json:"parts"`      // The archives of the export, in order. A large export is cut into several parts, each downloaded o...
 	Progress      LogExportProgress    `json:"progress"`
 	RequestedBy   string               `json:"requestedBy"` // Who asked for the export: a user (`user_…`), or the name of the platform service when the platfor...
 	ResourceIds   []string             `json:"resourceIds"` // The resources asked, sorted and without duplicates; `null` when the whole organisation was.

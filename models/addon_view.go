@@ -2,10 +2,13 @@
 
 package models
 
+import "time"
+
 // AddonView An add-on: its identifiers, region, provider, plan, creation date, the names of the environment v...
 type AddonView struct {
 	ConfigKeys   []string                  `json:"configKeys"`             // Names of the environment variables the add-on exposes.
-	CreationDate *int                      `json:"creationDate,omitempty"` // Creation date, in milliseconds since the Unix epoch.
+	CreatedAt    *time.Time                `json:"createdAt,omitempty"`    // When the add-on was created, as an RFC 3339 date-time in UTC with milliseconds; `null` when unknown.
+	CreationDate *int                      `json:"creationDate,omitempty"` // Creation date, in milliseconds since the Unix epoch. Deprecated: read `createdAt`.
 	ID           string                    `json:"id"`                     // Public identifier of the add-on, of the form `addon_<uuid>`.
 	Name         *string                   `json:"name,omitempty"`         // Display name of the add-on.
 	Plan         AddonPlanView             `json:"plan"`                   // Pricing plan the add-on is currently subscribed to.

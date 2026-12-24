@@ -2,7 +2,7 @@
 
 package models
 
-// OperationScope represents Which part of a cluster an upgrade moves: `ALL` (the default) upgrades the control plane, then ev...
+// OperationScope represents Which part of a cluster an upgrade or a redeploy moves: `ALL` (the default) replaces the control ...
 type OperationScope string
 
 const (
