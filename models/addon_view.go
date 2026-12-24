@@ -6,15 +6,18 @@ import "time"
 
 // AddonView An add-on: its identifiers, region, provider, plan, creation date, the names of the environment v...
 type AddonView struct {
-	ConfigKeys   []string                  `json:"configKeys"`             // Names of the environment variables the add-on exposes.
-	CreatedAt    *time.Time                `json:"createdAt,omitempty"`    // When the add-on was created, as an RFC 3339 date-time in UTC with milliseconds; `null` when unknown.
-	CreationDate *int                      `json:"creationDate,omitempty"` // Creation date, in milliseconds since the Unix epoch. Deprecated: read `createdAt`.
-	ID           string                    `json:"id"`                     // Public identifier of the add-on, of the form `addon_<uuid>`.
-	Name         *string                   `json:"name,omitempty"`         // Display name of the add-on.
-	Plan         AddonPlanView             `json:"plan"`                   // Pricing plan the add-on is currently subscribed to.
-	Provider     AddonProviderEmbeddedView `json:"provider"`               // The add-on's provider, without its plans and features.
-	RealID       *string                   `json:"realId,omitempty"`       // Identifier of the add-on at its provider.
-	Region       string                    `json:"region"`                 // Name of the zone the add-on is hosted in.
+	ConfigKeys []string   `json:"configKeys"`          // Names of the environment variables the add-on exposes.
+	CreatedAt  *time.Time `json:"createdAt,omitempty"` // When the add-on was created, as an RFC 3339 date-time in UTC with milliseconds; `null` when unknown.
+	// Creation date, in milliseconds since the Unix epoch.
+	//
+	// Deprecated: read `createdAt`.
+	CreationDate *int                      `json:"creationDate,omitempty"`
+	ID           string                    `json:"id"`               // Public identifier of the add-on, of the form `addon_<uuid>`.
+	Name         *string                   `json:"name,omitempty"`   // Display name of the add-on.
+	Plan         AddonPlanView             `json:"plan"`             // Pricing plan the add-on is currently subscribed to.
+	Provider     AddonProviderEmbeddedView `json:"provider"`         // The add-on's provider, without its plans and features.
+	RealID       *string                   `json:"realId,omitempty"` // Identifier of the add-on at its provider.
+	Region       string                    `json:"region"`           // Name of the zone the add-on is hosted in.
 	Tags         []SemanticTag             `json:"tags,omitzero"`
 	ZoneID       *string                   `json:"zoneId,omitempty"` // Identifier of the zone the add-on is hosted in.
 }

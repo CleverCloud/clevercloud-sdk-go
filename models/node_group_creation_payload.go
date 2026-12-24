@@ -4,14 +4,23 @@ package models
 
 // NodeGroupCreationPayload Request body to create a node group in a cluster. Taints, labels and flavor cannot be changed onc...
 type NodeGroupCreationPayload struct {
-	AutoscalingEnabled *bool                 `json:"autoscalingEnabled,omitempty"` // Deprecated: no effect; will be removed. Whether node-group autoscaling is enabled for this group....
-	Description        *string               `json:"description,omitempty"`        // Optional description, at most 4096 characters, no NUL character
-	Flavor             NodeFlavor            `json:"flavor"`                       // Node flavor (VM size)
-	Labels             map[string]LabelValue `json:"labels,omitempty"`             // Kubernetes labels: a map from label key to label value (see each one's rule).
-	MaxNodeCount       *int                  `json:"maxNodeCount,omitempty"`       // Deprecated: no effect; will be removed. Maximum number of nodes node-group autoscaling reaches (o...
-	MinNodeCount       *int                  `json:"minNodeCount,omitempty"`       // Deprecated: no effect; will be removed. Minimum number of nodes node-group autoscaling keeps (opt...
-	Name               NodeGroupName         `json:"name"`                         // Node group name
-	Tag                *string               `json:"tag,omitempty"`                // Optional tag, at most 1024 characters, no NUL character
-	Taints             []KubernetesTaint     `json:"taints,omitzero"`              // Kubernetes taints
-	TargetNodeCount    NodeGroupNodeCount    `json:"targetNodeCount"`              // Target number of nodes
+	// Whether node-group autoscaling is enabled for this group. When omitted it is `false`.
+	//
+	// Deprecated: no effect; will be removed.
+	AutoscalingEnabled *bool                 `json:"autoscalingEnabled,omitempty"`
+	Description        *string               `json:"description,omitempty"` // Optional description, at most 4096 characters, no NUL character
+	Flavor             NodeFlavor            `json:"flavor"`                // Node flavor (VM size)
+	Labels             map[string]LabelValue `json:"labels,omitempty"`      // Kubernetes labels: a map from label key to label value (see each one's rule).
+	// Maximum number of nodes node-group autoscaling reaches (optional, default 256), not checked again...
+	//
+	// Deprecated: no effect; will be removed.
+	MaxNodeCount *int `json:"maxNodeCount,omitempty"`
+	// Minimum number of nodes node-group autoscaling keeps (optional, default 0), not checked against `...
+	//
+	// Deprecated: no effect; will be removed.
+	MinNodeCount    *int               `json:"minNodeCount,omitempty"`
+	Name            NodeGroupName      `json:"name"`            // Node group name
+	Tag             *string            `json:"tag,omitempty"`   // Optional tag, at most 1024 characters, no NUL character
+	Taints          []KubernetesTaint  `json:"taints,omitzero"` // Kubernetes taints
+	TargetNodeCount NodeGroupNodeCount `json:"targetNodeCount"` // Target number of nodes
 }

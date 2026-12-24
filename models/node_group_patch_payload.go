@@ -4,12 +4,21 @@ package models
 
 // NodeGroupPatchPayload Request body to update a node group: name, description, tag, node counts, autoscaling, and the dr...
 type NodeGroupPatchPayload struct {
-	AutoscalingEnabled *bool              `json:"autoscalingEnabled,omitempty"` // Deprecated: no effect; will be removed. Whether node-group autoscaling is enabled for this group
-	Description        *string            `json:"description,omitempty"`        // Description, at most 4096 characters, no NUL character. Absent or `null` keeps the current value;...
-	DrainPolicy        *DrainPolicy       `json:"drainPolicy,omitempty"`
-	MaxNodeCount       *int               `json:"maxNodeCount,omitempty"` // Deprecated: no effect; will be removed. Maximum number of nodes node-group autoscaling reaches, n...
-	MinNodeCount       *int               `json:"minNodeCount,omitempty"` // Deprecated: no effect; will be removed. Minimum number of nodes node-group autoscaling keeps, not...
-	Name               NodeGroupName      `json:"name"`                   // Node group name
-	Tag                *string            `json:"tag,omitempty"`          // Tag, at most 1024 characters, no NUL character. Absent or `null` keeps the current value; an empt...
-	TargetNodeCount    NodeGroupNodeCount `json:"targetNodeCount"`        // Target number of nodes
+	// Whether node-group autoscaling is enabled for this group
+	//
+	// Deprecated: no effect; will be removed.
+	AutoscalingEnabled *bool        `json:"autoscalingEnabled,omitempty"`
+	Description        *string      `json:"description,omitempty"` // Description, at most 4096 characters, no NUL character. Absent or `null` keeps the current value;...
+	DrainPolicy        *DrainPolicy `json:"drainPolicy,omitempty"`
+	// Maximum number of nodes node-group autoscaling reaches, not checked against `targetNodeCount`
+	//
+	// Deprecated: no effect; will be removed.
+	MaxNodeCount *int `json:"maxNodeCount,omitempty"`
+	// Minimum number of nodes node-group autoscaling keeps, not checked against `targetNodeCount`
+	//
+	// Deprecated: no effect; will be removed.
+	MinNodeCount    *int               `json:"minNodeCount,omitempty"`
+	Name            NodeGroupName      `json:"name"`            // Node group name
+	Tag             *string            `json:"tag,omitempty"`   // Tag, at most 1024 characters, no NUL character. Absent or `null` keeps the current value; an empt...
+	TargetNodeCount NodeGroupNodeCount `json:"targetNodeCount"` // Target number of nodes
 }

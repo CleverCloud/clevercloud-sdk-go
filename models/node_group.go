@@ -6,21 +6,30 @@ import "time"
 
 // NodeGroup A node group of a Kubernetes cluster: a set of worker nodes sharing a flavor, taints and labels, ...
 type NodeGroup struct {
-	AutoscalingEnabled bool                  `json:"autoscalingEnabled"`    // Deprecated: no effect; will be removed. Whether node-group autoscaling is enabled for this group
+	// Whether node-group autoscaling is enabled for this group
+	//
+	// Deprecated: no effect; will be removed.
+	AutoscalingEnabled bool                  `json:"autoscalingEnabled"`
 	ClusterID          string                `json:"clusterId"`             // Parent cluster ID
 	CreatedAt          time.Time             `json:"createdAt"`             // Creation date
 	CurrentNodeCount   int                   `json:"currentNodeCount"`      // Current number of nodes in the `READY` status
 	Description        *string               `json:"description,omitempty"` // Optional description
 	Failure            *NodeGroupFailureView `json:"failure,omitempty"`
-	Flavor             NodeFlavor            `json:"flavor"`              // Node flavor (VM size)
-	ID                 string                `json:"id"`                  // Node group ID
-	Labels             map[string]string     `json:"labels"`              // Kubernetes labels applied to nodes
-	MaxNodeCount       int                   `json:"maxNodeCount"`        // Deprecated: no effect; will be removed. Maximum number of nodes node-group autoscaling reaches
-	MinNodeCount       int                   `json:"minNodeCount"`        // Deprecated: no effect; will be removed. Minimum number of nodes node-group autoscaling keeps
-	Name               NodeGroupName         `json:"name"`                // Node group name
-	Status             NodeGroupStatusType   `json:"status"`              // Node group status
-	Tag                *string               `json:"tag,omitempty"`       // Optional tag
-	Taints             []KubernetesTaint     `json:"taints"`              // Kubernetes taints applied to nodes
-	TargetNodeCount    NodeGroupNodeCount    `json:"targetNodeCount"`     // Target number of nodes
-	UpdatedAt          *time.Time            `json:"updatedAt,omitempty"` // Last update date
+	Flavor             NodeFlavor            `json:"flavor"` // Node flavor (VM size)
+	ID                 string                `json:"id"`     // Node group ID
+	Labels             map[string]string     `json:"labels"` // Kubernetes labels applied to nodes
+	// Maximum number of nodes node-group autoscaling reaches
+	//
+	// Deprecated: no effect; will be removed.
+	MaxNodeCount int `json:"maxNodeCount"`
+	// Minimum number of nodes node-group autoscaling keeps
+	//
+	// Deprecated: no effect; will be removed.
+	MinNodeCount    int                 `json:"minNodeCount"`
+	Name            NodeGroupName       `json:"name"`                // Node group name
+	Status          NodeGroupStatusType `json:"status"`              // Node group status
+	Tag             *string             `json:"tag,omitempty"`       // Optional tag
+	Taints          []KubernetesTaint   `json:"taints"`              // Kubernetes taints applied to nodes
+	TargetNodeCount NodeGroupNodeCount  `json:"targetNodeCount"`     // Target number of nodes
+	UpdatedAt       *time.Time          `json:"updatedAt,omitempty"` // Last update date
 }

@@ -9234,6 +9234,7 @@ func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidCsiBuilderImpl) Cep
 
 // V4KubernetesOrganisationsOwneridClustersKubernetesidCsiCephBuilder provides access to operations
 type V4KubernetesOrganisationsOwneridClustersKubernetesidCsiCephBuilder interface {
+	// Deprecated: use the cluster update with `{"features":{"csi":true}}`.
 	AddKubernetesPersistentStorage(ctx context.Context) client.Response[models.KubernetesCluster]
 }
 
@@ -9254,6 +9255,8 @@ func newV4KubernetesOrganisationsOwneridClustersKubernetesidCsiCephBuilder(sdk *
 }
 
 // AddKubernetesPersistentStorage calls kubernetes.AddKubernetesPersistentStorage
+//
+// Deprecated: use the cluster update with `{"features":{"csi":true}}`.
 func (b *v4KubernetesOrganisationsOwneridClustersKubernetesidCsiCephBuilderImpl) AddKubernetesPersistentStorage(ctx context.Context) client.Response[models.KubernetesCluster] {
 	return kubernetes.AddKubernetesPersistentStorage(ctx, b.sdk.Client(), b.sdk.Tracer(), b.ownerid, b.kubernetesid)
 }
@@ -9912,6 +9915,7 @@ func (b *v4KubernetesProduct2BuilderImpl) GetKubernetesPlatformProduct(ctx conte
 
 // V4KubernetesProductBuilder provides access to operations
 type V4KubernetesProductBuilder interface {
+	// Deprecated: use `getKubernetesPlatformProduct`, or `getKubernetesOwnerProduct` for an organisation, which also give each flavor's vCPUs and RAM and the billing services.
 	GetKubernetesProduct(ctx context.Context) client.Response[models.KubernetesServiceConfig]
 }
 
@@ -9926,6 +9930,8 @@ func newV4KubernetesProductBuilder(sdk *sdkImpl) V4KubernetesProductBuilder {
 }
 
 // GetKubernetesProduct calls kubernetes.GetKubernetesProduct
+//
+// Deprecated: use `getKubernetesPlatformProduct`, or `getKubernetesOwnerProduct` for an organisation, which also give each flavor's vCPUs and RAM and the billing services.
 func (b *v4KubernetesProductBuilderImpl) GetKubernetesProduct(ctx context.Context) client.Response[models.KubernetesServiceConfig] {
 	return kubernetes.GetKubernetesProduct(ctx, b.sdk.Client(), b.sdk.Tracer())
 }

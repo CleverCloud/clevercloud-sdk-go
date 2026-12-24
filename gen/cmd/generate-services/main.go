@@ -14,6 +14,7 @@ import (
 	. "github.com/dave/jennifer/jen"
 	"github.com/swaggest/openapi-go/openapi31"
 
+	"go.clever-cloud.dev/sdk/internal/deprecation"
 	"go.clever-cloud.dev/sdk/internal/gotype"
 	"go.clever-cloud.dev/sdk/internal/naming"
 	"go.clever-cloud.dev/sdk/internal/spec"
@@ -32,6 +33,7 @@ type ServiceOperation struct {
 	Method         string
 	Summary        string
 	Description    string
+	Deprecated     string // If set, the "Deprecated: ..." notice of an operation the document deprecates
 	PathParams     []ServiceParam
 	QueryParams    []ServiceParam
 	Body           gotype.Type
@@ -205,6 +207,11 @@ func extractOperationsFromPath(path string, pathItem openapi31.PathItem) []Servi
 			description = *operation.Description
 		}
 
+		notice := ""
+		if operation.Deprecated != nil && *operation.Deprecated {
+			description, notice = deprecation.Split(description)
+		}
+
 		op := ServiceOperation{
 			OperationID:   operationID,
 			FunctionName:  naming.FunctionName(operationID),
@@ -212,6 +219,7 @@ func extractOperationsFromPath(path string, pathItem openapi31.PathItem) []Servi
 			Method:        method,
 			Summary:       summary,
 			Description:   description,
+			Deprecated:    notice,
 			TraceSpanName: operationID,
 		}
 
@@ -340,6 +348,9 @@ func generateOperationFile(packageDir, fileName string, op ServiceOperation) err
 	commentLines := []string{op.FunctionName + " " + sanitizeComment(op.Summary)}
 	if op.Description != "" {
 		commentLines = append(commentLines, "", sanitizeComment(op.Description))
+	}
+	if op.Deprecated != "" {
+		commentLines = append(commentLines, "", sanitizeComment(op.Deprecated))
 	}
 	commentLines = append(commentLines, "", "Parameters:", "  - ctx: context for the request", "  - client: the Clever Cloud client", "  - tracer: OpenTelemetry tracer for observability")
 	for _, p := range op.PathParams {

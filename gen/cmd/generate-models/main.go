@@ -15,6 +15,7 @@ import (
 	. "github.com/dave/jennifer/jen"
 	"github.com/swaggest/openapi-go/openapi31"
 
+	"go.clever-cloud.dev/sdk/internal/deprecation"
 	"go.clever-cloud.dev/sdk/internal/gotype"
 	"go.clever-cloud.dev/sdk/internal/spec"
 )
@@ -32,6 +33,7 @@ type ModelField struct {
 	Type       string
 	JSONTag    string
 	Comment    string
+	Deprecated string // If set, the "Deprecated: ..." notice of a field the document deprecates
 	IsRequired bool
 	IsPointer  bool
 	ConstValue string // If set, this field has a const value
@@ -612,9 +614,16 @@ func processObjectSchema(name string, schema Schema) (*ModelStruct, error) {
 }
 
 func processProperty(propName string, propSchema Schema, isRequired bool) (*ModelField, error) {
+	description := getSchemaDescription(propSchema)
+	notice := ""
+	if deprecated, _ := propSchema["deprecated"].(bool); deprecated {
+		description, notice = deprecation.Split(description)
+	}
+
 	field := &ModelField{
 		Name:       toGoFieldName(propName),
-		Comment:    formatComment(getSchemaDescription(propSchema)),
+		Comment:    formatComment(description),
+		Deprecated: notice,
 		IsRequired: isRequired,
 	}
 
@@ -1321,6 +1330,16 @@ func generateSingleStructFile(model ModelStruct, packageData *PackageData, outpu
 			tagValue := strings.TrimPrefix(field.JSONTag, "`json:\"")
 			tagValue = strings.TrimSuffix(tagValue, "\"`")
 			fieldCode = fieldCode.Tag(map[string]string{"json": tagValue})
+		}
+
+		// A deprecation notice is read from the doc comment, above the field, never from a
+		// trailing one: the description moves there with it.
+		if field.Deprecated != "" {
+			if field.Comment != "" {
+				fields = append(fields, Comment(field.Comment), Comment(""))
+			}
+			fields = append(fields, Comment(field.Deprecated), fieldCode)
+			continue
 		}
 
 		if field.Comment != "" {
