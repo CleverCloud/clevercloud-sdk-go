@@ -8,7 +8,11 @@ type AddonPlanView struct {
 	ID       string                     `json:"id"`             // Identifier of the plan.
 	Name     *string                    `json:"name,omitempty"` // Display name of the plan.
 	Price    float64                    `json:"price"`          // Monthly price of the plan in euros; the catalogue routes scale it by the price factor of the orga...
-	PriceID  *string                    `json:"price_id,omitempty"`
-	Slug     *string                    `json:"slug,omitempty"` // URL-friendly name of the plan, the value add-on creation accepts to select it; `null` when the pl...
-	Zones    []string                   `json:"zones"`          // Names of the zones this specific plan can be provisioned in.
+	// Identifier of the plan's price, in the case the catalogue stores it.
+	//
+	// Deprecated: read `priceSlug`.
+	PriceID   *string  `json:"price_id,omitempty"`
+	PriceSlug *string  `json:"priceSlug,omitempty"` // Identifier of the plan's price, in lowercase; `null` when the plan has none.
+	Slug      *string  `json:"slug,omitempty"`      // URL-friendly name of the plan, the value add-on creation accepts to select it; `null` when the pl...
+	Zones     []string `json:"zones"`               // Names of the zones this specific plan can be provisioned in.
 }

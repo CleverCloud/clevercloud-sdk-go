@@ -4,19 +4,23 @@ package models
 
 // Flavor A flavor: the size of an instance (CPUs, memory, GPUs), its price and how it scales.
 type Flavor struct {
-	Available            bool          `json:"available"`
-	CpuFactor            ScalingFactor `json:"cpuFactor"`
-	Cpus                 *Vcpus        `json:"cpus,omitempty"`
-	Disk                 *int          `json:"disk,omitempty"`
-	Gpus                 Gpus          `json:"gpus"`
-	MachineLearning      bool          `json:"machine_learning"`
-	Mem                  *int          `json:"mem,omitempty"`
-	MemFactor            ScalingFactor `json:"memFactor"`
-	Memory               *FlavorMemory `json:"memory,omitempty"`
-	Microservice         bool          `json:"microservice"`
-	Name                 *string       `json:"name,omitempty"`
-	Nice                 NiceValue     `json:"nice"`
-	Price                float64       `json:"price"` // Price of the flavor; always present, `null` when the flavor has no price.
+	Available       bool          `json:"available"`
+	CpuFactor       ScalingFactor `json:"cpuFactor"`
+	Cpus            *Vcpus        `json:"cpus,omitempty"`
+	Disk            *int          `json:"disk,omitempty"`
+	Gpus            Gpus          `json:"gpus"`
+	MachineLearning bool          `json:"machine_learning"`
+	Mem             *int          `json:"mem,omitempty"`
+	MemFactor       ScalingFactor `json:"memFactor"`
+	Memory          *FlavorMemory `json:"memory,omitempty"`
+	Microservice    bool          `json:"microservice"`
+	Name            *string       `json:"name,omitempty"`
+	Nice            NiceValue     `json:"nice"`
+	Price           float64       `json:"price"` // Price of the flavor; always present, `null` when the flavor has no price.
+	// Identifier of the flavor's price, in the case the catalogue stores it.
+	//
+	// Deprecated: read `priceSlug`.
 	PriceID              *string       `json:"price_id,omitempty"`
+	PriceSlug            *string       `json:"priceSlug,omitempty"` // Identifier of the flavor's price, in lowercase; `null` when the flavor has none.
 	SystemOverheadFactor ScalingFactor `json:"systemOverheadFactor"`
 }
