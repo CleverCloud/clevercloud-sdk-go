@@ -13,6 +13,7 @@ import (
 	. "github.com/dave/jennifer/jen"
 	"github.com/swaggest/openapi-go/openapi31"
 
+	"go.clever-cloud.dev/sdk/internal/deprecation"
 	"go.clever-cloud.dev/sdk/internal/gotype"
 	"go.clever-cloud.dev/sdk/internal/naming"
 	"go.clever-cloud.dev/sdk/internal/spec"
@@ -36,6 +37,7 @@ type BuilderOperation struct {
 	RequestBody bool
 	Body        gotype.Type
 	Response    gotype.Type
+	Deprecated  string // If set, the "Deprecated: ..." notice of an operation the document deprecates
 }
 
 type Param struct {
@@ -185,6 +187,15 @@ func extractOperations(spec *openapi31.Spec) []BuilderOperation {
 				}
 			}
 
+			notice := ""
+			if op.Deprecated != nil && *op.Deprecated {
+				description := ""
+				if op.Description != nil {
+					description = *op.Description
+				}
+				_, notice = deprecation.Split(description)
+			}
+
 			operations = append(operations, BuilderOperation{
 				Name:        functionName,
 				Path:        path,
@@ -195,6 +206,7 @@ func extractOperations(spec *openapi31.Spec) []BuilderOperation {
 				RequestBody: !body.IsNone(),
 				Body:        body,
 				Response:    response,
+				Deprecated:  notice,
 			})
 		}
 	}
@@ -500,7 +512,11 @@ func generateBuilderNodes(f *File, node *BuilderNode, prefix string, parentField
 
 		returnType := Qual("go.clever-cloud.dev/client", "Response").Types(op.Response.Code(inline))
 
-		// Add method to interface
+		// Add method to interface. Callers reach an operation through it, so the notice of a
+		// deprecated one is written here as well as on the implementation.
+		if op.Deprecated != "" {
+			interfaceMethods = append(interfaceMethods, Comment(op.Deprecated))
+		}
 		method := Id(op.Name).Params(params...).Add(returnType)
 		interfaceMethods = append(interfaceMethods, method)
 	}
@@ -601,6 +617,10 @@ func generateBuilderNodes(f *File, node *BuilderNode, prefix string, parentField
 		returnType := Qual("go.clever-cloud.dev/client", "Response").Types(op.Response.Code(inline))
 
 		f.Comment(fmt.Sprintf("%s calls %s.%s", op.Name, op.Package, op.Name))
+		if op.Deprecated != "" {
+			f.Comment("")
+			f.Comment(op.Deprecated)
+		}
 		f.Func().Params(Id("b").Op("*").Id(implName)).Id(op.Name).
 			Params(params...).Add(returnType).Block(
 			Return(Qual("go.clever-cloud.dev/sdk/services/"+op.Package, op.Name).Call(callParams...)))

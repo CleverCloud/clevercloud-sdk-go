@@ -4,7 +4,10 @@ package models
 
 // ClusterFeatures Optional features of a cluster. An absent or `null` flag means the feature is off. `autoscalingEn...
 type ClusterFeatures struct {
-	AutoscalingEnabled   *bool             `json:"autoscalingEnabled,omitempty"`   // Deprecated: set `nodeAutoprovisioning` instead; will be removed. Whether node autoprovisioning (K...
+	// Whether node autoprovisioning (Karpenter) is enabled through this flag: it enables the same featu...
+	//
+	// Deprecated: set `nodeAutoprovisioning` instead; will be removed.
+	AutoscalingEnabled   *bool             `json:"autoscalingEnabled,omitempty"`
 	Csi                  *bool             `json:"csi,omitempty"`                  // Whether CSI (Container Storage Interface) is enabled
 	NodeAutoprovisioning *bool             `json:"nodeAutoprovisioning,omitempty"` // Whether node autoprovisioning (Karpenter) is enabled.
 	Registries           *RegistriesConfig `json:"registries,omitempty"`

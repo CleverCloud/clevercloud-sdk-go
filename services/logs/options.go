@@ -21,6 +21,7 @@ type Options struct {
 	Instanceid                *string `url:"instanceId,omitempty"`
 	Limit                     *int64  `url:"limit,omitempty"`
 	Maxretrydurationinseconds *int64  `url:"maxRetryDurationInSeconds,omitempty"`
+	Part                      *int    `url:"part,omitempty"`
 	Search                    *string `url:"search,omitempty"`
 	Service                   *string `url:"service,omitempty"`
 	Since                     *string `url:"since,omitempty"`
@@ -83,6 +84,13 @@ func WithLimit(limit int64) Option {
 func WithMaxretrydurationinseconds(maxRetryDurationInSeconds int64) Option {
 	return func(o *Options) {
 		o.Maxretrydurationinseconds = &maxRetryDurationInSeconds
+	}
+}
+
+// WithPart sets the part query parameter
+func WithPart(part int) Option {
+	return func(o *Options) {
+		o.Part = &part
 	}
 }
 
@@ -166,6 +174,9 @@ func buildQueryString(opts ...Option) string {
 	}
 	if options.Maxretrydurationinseconds != nil {
 		params = append(params, fmt.Sprintf("maxRetryDurationInSeconds=%d", *options.Maxretrydurationinseconds))
+	}
+	if options.Part != nil {
+		params = append(params, fmt.Sprintf("part=%d", *options.Part))
 	}
 	if options.Search != nil {
 		params = append(params, fmt.Sprintf("search=%s", url.QueryEscape(*options.Search)))

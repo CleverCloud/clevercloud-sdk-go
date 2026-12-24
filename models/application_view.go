@@ -2,15 +2,21 @@
 
 package models
 
+import "time"
+
 // ApplicationView An application: its identity, region, instance configuration, deployment settings, domains, envir...
 type ApplicationView struct {
-	Appliance                 *string                `json:"appliance,omitempty"` // Name of the appliance repository the application was created from; `null` when the application is...
-	Archived                  bool                   `json:"archived"`            // Whether the application is marked as archived; archived applications are still returned by listings.
-	Branch                    string                 `json:"branch"`              // Git branch configured for the application; `master` when none was chosen.
-	BuildFlavor               *Flavor                `json:"buildFlavor,omitempty"`
-	CancelOnPush              bool                   `json:"cancelOnPush"`       // Whether pushing new code cancels a deployment that is still running.
-	CommitID                  *string                `json:"commitId,omitempty"` // Commit the application deploys: the last one pushed to its branch or the one selected on a redepl...
-	CreationDate              int                    `json:"creationDate"`       // When the application was created, as a Unix timestamp in milliseconds; 0 when unknown.
+	Appliance    *string    `json:"appliance,omitempty"` // Name of the appliance repository the application was created from; `null` when the application is...
+	Archived     bool       `json:"archived"`            // Whether the application is marked as archived; archived applications are still returned by listings.
+	Branch       string     `json:"branch"`              // Git branch configured for the application; `master` when none was chosen.
+	BuildFlavor  *Flavor    `json:"buildFlavor,omitempty"`
+	CancelOnPush bool       `json:"cancelOnPush"`        // Whether pushing new code cancels a deployment that is still running.
+	CommitID     *string    `json:"commitId,omitempty"`  // Commit the application deploys: the last one pushed to its branch or the one selected on a redepl...
+	CreatedAt    *time.Time `json:"createdAt,omitempty"` // When the application was created, as an RFC 3339 date-time in UTC with milliseconds; `null` when ...
+	// When the application was created, as a Unix timestamp in milliseconds; 0 when unknown.
+	//
+	// Deprecated: read `createdAt`.
+	CreationDate              int                    `json:"creationDate"`
 	DeployURL                 *string                `json:"deployUrl,omitempty"`
 	Deployment                DeploymentInfoView     `json:"deployment"`
 	Description               string                 `json:"description"` // Free text description of the application.

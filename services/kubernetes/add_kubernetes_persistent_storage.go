@@ -14,7 +14,9 @@ import (
 /*
 AddKubernetesPersistentStorage Enable the Ceph CSI storage driver of a cluster
 
-Deprecated: use the cluster update with `{"features":{"csi":true}}`. Records the storage driver enablement and returns the cluster; the driver is installed asynchronously. 404 when the cluster does not exist, 409 on a concurrent update, 412 unless the cluster is active. Organisation members need the ADMIN, MANAGER or DEVELOPER role.
+Records the storage driver enablement and returns the cluster; the driver is installed asynchronously. 404 when the cluster does not exist, 409 on a concurrent update, 412 unless the cluster is active. Organisation members need the ADMIN, MANAGER or DEVELOPER role.
+
+Deprecated: use the cluster update with `{"features":{"csi":true}}`.
 
 Parameters:
   - ctx: context for the request

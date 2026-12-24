@@ -4,6 +4,7 @@ package logs
 
 import (
 	"context"
+	"fmt"
 	client "go.clever-cloud.dev/client"
 	utils "go.clever-cloud.dev/sdk/internal/utils"
 	attribute "go.opentelemetry.io/otel/attribute"
@@ -13,7 +14,7 @@ import (
 /*
 DownloadLogExport Download a log export
 
-Redirects (302) to a short-lived download URL of the export's archive. 409 while the export is neither `DONE` nor `PARTIAL`, 410 once its archive has expired. Requires the `access_organisations` right and a membership of the organisation: a member with no role is refused (403). Also callable by the platform administration service.
+Redirects (302) to a short-lived download URL of the export's archive, or of one of its `parts` with `part`. An export cut into several parts is downloaded one part at a time: without `part` it answers 409. 409 while the export is neither `DONE` nor `PARTIAL`, 410 once its archive has expired. Requires the `access_organisations` right and a membership of the organisation: a member with no role is refused (403). Also callable by the platform administration service.
 
 Parameters:
   - ctx: context for the request
@@ -21,12 +22,13 @@ Parameters:
   - tracer: OpenTelemetry tracer for observability
   - orgId: Organisation ID
   - exportId: Export ID
+  - opts: optional query parameters
 
 # Returns the operation result or an error
 
 Example:
 
-	response := logs.DownloadLogExport(ctx, client, tracer, orgId, exportId)
+	response := logs.DownloadLogExport(ctx, client, tracer, orgId, exportId, opts...)
 	if response.HasError() {
 		// Handle error
 	}
@@ -35,11 +37,17 @@ Example:
 x-service: logs
 operationId: downloadLogExport
 */
-func DownloadLogExport(ctx context.Context, c *client.Client, tracer trace.Tracer, orgId string, exportId string) client.Response[any] {
+func DownloadLogExport(ctx context.Context, c *client.Client, tracer trace.Tracer, orgId string, exportId string, opts ...Option) client.Response[any] {
 	ctx, span := tracer.Start(ctx, "downloadLogExport", trace.WithAttributes(attribute.String("orgId", orgId), attribute.String("exportId", exportId)))
 	defer span.End()
 
 	path := utils.Path("/organisations/%s/logs/exports/%s/download", orgId, exportId)
+
+	// Build query parameters
+	query := buildQueryString(opts...)
+	if query != "" {
+		path = fmt.Sprintf("%s?%s", path, query)
+	}
 
 	// Make API call
 	response := client.Get[any](ctx, c, path)

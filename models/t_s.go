@@ -2,14 +2,19 @@
 
 package models
 
+import "time"
+
 // TS A Materia TS (time series) add-on: its resource and add-on IDs, owner, plan and quotas.
 type TS struct {
-	AddonID            string `json:"addonId"`
-	MaxActiveSeries    int    `json:"maxActiveSeries"` // Maximum number of distinct series the add-on can write to in a calendar month (UTC), counted acro...
-	MaxPointsPerDay    int    `json:"maxPointsPerDay"` // Maximum number of data points per day, enforced as a sustained rate of this value divided by 86,4...
-	OwnerID            string `json:"ownerId"`
-	Plan               TSPlan `json:"plan"`
-	ResourceID         TsId   `json:"resourceId"`
-	TokenRenewalPeriod string `json:"tokenRenewalPeriod"` // How long before it expires the platform renews the add-on's read and write tokens, an ISO 8601 du...
-	Warp10Cluster      Warp10 `json:"warp10Cluster"`      // The Warp 10 cluster holding the add-on's series.
+	AddonID            string              `json:"addonId"`
+	Endpoints          []MateriaTsEndpoint `json:"endpoints"`          // The addresses clients send data points to and query the add-on's series at.
+	LastTokenRenewalAt time.Time           `json:"lastTokenRenewalAt"` // When the platform last renewed the add-on's read and write tokens; `null` while they are the ones...
+	MaxActiveSeries    int                 `json:"maxActiveSeries"`    // Maximum number of distinct series the add-on can write to in a calendar month (UTC), counted acro...
+	MaxPointsPerDay    int                 `json:"maxPointsPerDay"`    // Maximum number of data points per day, enforced as a sustained rate of this value divided by 86,4...
+	NextTokenRenewalAt time.Time           `json:"nextTokenRenewalAt"` // When the platform renews them next: their expiry minus the renewal period. It can be past for a f...
+	OwnerID            string              `json:"ownerId"`
+	Plan               TSPlan              `json:"plan"`
+	ResourceID         TsId                `json:"resourceId"`
+	TokenRenewalPeriod string              `json:"tokenRenewalPeriod"` // How long before it expires the platform renews the add-on's read and write tokens, an ISO 8601 du...
+	Warp10Cluster      Warp10              `json:"warp10Cluster"`      // The Warp 10 cluster holding the add-on's series.
 }
