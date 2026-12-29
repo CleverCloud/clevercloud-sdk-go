@@ -3,6 +3,8 @@
 package models
 
 // MateriaTsClassLabels The labels of a class of series of a Materia TS add-on, with the most frequent values of each.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsClassLabels struct {
 	Class       string           `json:"class"`       // The class name.
 	Labels      []MateriaTsLabel `json:"labels"`      // Each label name the series counted carry, sorted by name, but those whose name starts with `.` (`...

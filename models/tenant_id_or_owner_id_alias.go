@@ -3,4 +3,6 @@
 package models
 
 // TenantIdOrOwnerId Tenant id: `tenant_<uuid>`, or `orga_<uuid>` / `user_<uuid>` for an owner not yet converted to a ...
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type TenantIdOrOwnerId = string

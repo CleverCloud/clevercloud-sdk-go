@@ -14,7 +14,7 @@ import (
 /*
 StreamNetworkGroup Stream a network group
 
-Server-Sent Events stream of the network group JSON, sent whenever its version changes (checked every 15 seconds), with a `HEARTBEAT` event after 5 seconds of silence; it ends when the group disappears. Browser clients that cannot set headers may pass the base64 of their `Authorization` header in the `authorization` query parameter. Organisation members need the ADMIN, MANAGER or DEVELOPER role.
+Server-Sent Events stream of the network group JSON, sent whenever its version changes (checked every 15 seconds), with a `HEARTBEAT` event after 5 seconds of silence; it ends when the group disappears. Browser clients that cannot set headers may pass the base64 of their `Authorization` header in the `authorization` query parameter. Organisation members need the ADMIN, MANAGER or DEVELOPER role. A service token is refused: an open stream is never read against its revocation again.
 
 Parameters:
   - ctx: context for the request

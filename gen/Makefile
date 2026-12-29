@@ -1,18 +1,28 @@
 # Makefile for Clever Cloud SDK
 
-# The document the SDK is generated from: the public OpenAPI document the Clever Cloud
-# API serves. `make build` downloads it to $(OPENAPI) first; to generate from another
-# copy, pass its path and skip the download:
-#   make build OPENAPI=/path/to/openapi.json
+# The documents the SDK is generated from: the two public OpenAPI documents the Clever
+# Cloud API serves. $(OPENAPI) holds the stable operations, $(PREVIEW_OPENAPI) the ones
+# in preview, which may change or disappear without notice: the generators merge the
+# second into the first and say "Preview:" in the doc comment of what came from it.
+# `make build` downloads both first; to generate from other copies, pass their paths and
+# skip the download:
+#   make build OPENAPI=/path/to/openapi.json PREVIEW_OPENAPI=/path/to/preview-openapi.json
+# An empty PREVIEW_OPENAPI generates the stable operations alone.
 # (SPEC is the variables file of `make generate-app`, a different document.)
 OPENAPI_URL ?= https://api.clever-cloud.com/openapi.json
 OPENAPI ?= openapi.json
+PREVIEW_OPENAPI_URL ?= https://api.clever-cloud.com/preview-openapi.json
+PREVIEW_OPENAPI ?= preview-openapi.json
+
+# Passed to each generator; nothing when there is no preview document.
+PREVIEW_FLAG = $(if $(strip $(PREVIEW_OPENAPI)),--preview-spec $(PREVIEW_OPENAPI))
 
 .PHONY: help
 help:
 	@echo "Clever Cloud SDK - Code Generation"
 	@echo ""
 	@echo "OpenAPI document: $(OPENAPI)"
+	@echo "Preview OpenAPI document: $(or $(strip $(PREVIEW_OPENAPI)),none)"
 	@echo ""
 	@echo "Available targets:"
 	@echo "  make all                - Generate all code and run checks"
@@ -38,24 +48,29 @@ all: build check
 # for schemas present in the spec — they never delete — so orphans must be
 # swept before each build.
 .PHONY: build
-build: $(OPENAPI) clean generate-models generate-services generate-builder
+build: $(OPENAPI) $(PREVIEW_OPENAPI) clean generate-models generate-services generate-builder
 
-# Download the public document. Delete the file (or `make fetch-openapi`) to refresh it.
+# Download the public documents. Delete the files (or `make fetch-openapi`) to refresh
+# them: always both, so the two are of the same release of the API.
 openapi.json:
 	@echo "📥 Downloading $(OPENAPI_URL)..."
 	@curl -fsSL -o $@ $(OPENAPI_URL)
 
+preview-openapi.json:
+	@echo "📥 Downloading $(PREVIEW_OPENAPI_URL)..."
+	@curl -fsSL -o $@ $(PREVIEW_OPENAPI_URL)
+
 .PHONY: fetch-openapi
 fetch-openapi:
-	@rm -f openapi.json
-	@$(MAKE) openapi.json
+	@rm -f openapi.json preview-openapi.json
+	@$(MAKE) openapi.json preview-openapi.json
 
 .PHONY: generate-models
 generate-models:
 	@echo "🔨 Generating models..."
 	go run \
 		./cmd/generate-models/main.go \
-		--spec $(OPENAPI) \
+		--spec $(OPENAPI) $(PREVIEW_FLAG) \
 		--output ../models
 
 .PHONY: generate-services
@@ -63,7 +78,7 @@ generate-services:
 	@echo "🔨 Generating services..."
 	go run \
 		./cmd/generate-services/main.go \
-		--spec $(OPENAPI) \
+		--spec $(OPENAPI) $(PREVIEW_FLAG) \
 		--output ../services \
 		--api-version-output ../internal/apiversion/apiversion.go
 
@@ -72,7 +87,7 @@ generate-builder:
 	@echo "🔨 Generating builder..."
 	go run \
 		./cmd/generate-builder/main.go \
-		--spec $(OPENAPI) \
+		--spec $(OPENAPI) $(PREVIEW_FLAG) \
 		--output ../builder.go
 
 # The description of the application environment variables is not part of

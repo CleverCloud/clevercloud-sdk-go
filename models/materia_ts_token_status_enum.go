@@ -3,6 +3,8 @@
 package models
 
 // MateriaTsTokenStatus represents State of a Materia TS token when it is read: `EXPIRED` once its expiration date is past, else `RE...
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsTokenStatus string
 
 const (

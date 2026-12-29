@@ -3,6 +3,8 @@
 package models
 
 // JsonPatchOp represents The six RFC 6902 operations.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type JsonPatchOp string
 
 const (

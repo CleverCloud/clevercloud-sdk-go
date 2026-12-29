@@ -5,6 +5,8 @@ package models
 import "time"
 
 // CreateMateriaTsToken A Materia TS token to create.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type CreateMateriaTsToken struct {
 	Description *string            `json:"description,omitempty"` // What the token is for, 1 to 256 characters once trimmed. It cannot be changed later.
 	ExpiresAt   *time.Time         `json:"expiresAt,omitempty"`   // When the token expires (RFC 3339): in the future, and no later than the longest lifetime this pla...

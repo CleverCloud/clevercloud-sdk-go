@@ -5,6 +5,8 @@ package models
 import "time"
 
 // TS A Materia TS (time series) add-on: its resource and add-on IDs, owner, plan and quotas.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type TS struct {
 	AddonID            string              `json:"addonId"`
 	Endpoints          []MateriaTsEndpoint `json:"endpoints"`          // The addresses clients send data points to and query the add-on's series at.

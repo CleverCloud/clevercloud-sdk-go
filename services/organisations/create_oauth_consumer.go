@@ -14,7 +14,7 @@ import (
 /*
 CreateOauthConsumer Create an OAuth consumer
 
-Creates an OAuth1 consumer owned by the organisation with the requested rights and returns it with its generated key; fetch its secret separately. Requires the `manage_organisations_services` OAuth right and the `ADMIN` role: `MANAGER` and `DEVELOPER` members are deliberately refused, although they may create applications. The `almighty` right is never granted, and creation is rate-limited per organisation (403 when exceeded). Also callable by platform services with administrative rights.
+Creates an OAuth1 consumer owned by the organisation with the requested rights and returns it with its generated key; fetch its secret separately. Requires the `manage_organisations_services` OAuth right and the `ADMIN` role: `MANAGER` and `DEVELOPER` members are deliberately refused, although they may create applications. The `almighty` right is never granted, and creation is rate-limited per organisation (403 when exceeded). A service token is refused: a consumer secret outlives the token that read or minted it. Also callable by platform services with administrative rights.
 
 Parameters:
   - ctx: context for the request

@@ -16,12 +16,14 @@ import (
 	"go.clever-cloud.dev/sdk/internal/deprecation"
 	"go.clever-cloud.dev/sdk/internal/gotype"
 	"go.clever-cloud.dev/sdk/internal/naming"
+	"go.clever-cloud.dev/sdk/internal/preview"
 	"go.clever-cloud.dev/sdk/internal/spec"
 )
 
 // Config holds the generator configuration
 type Config struct {
 	SpecFile    string
+	PreviewSpec string
 	OutputFile  string
 	PackageName string
 }
@@ -37,6 +39,7 @@ type BuilderOperation struct {
 	RequestBody bool
 	Body        gotype.Type
 	Response    gotype.Type
+	Preview     string // If set, the "Preview: ..." notice of an operation the API publishes as a preview
 	Deprecated  string // If set, the "Deprecated: ..." notice of an operation the document deprecates
 }
 
@@ -67,7 +70,7 @@ func main() {
 	log.Printf("🚀 Starting builder generation from %s", config.SpecFile)
 
 	// Parse OpenAPI specification
-	spec, err := parseOpenAPISpec(config.SpecFile)
+	spec, err := parseOpenAPISpec(config.SpecFile, config.PreviewSpec)
 	if err != nil {
 		log.Fatalf("Failed to parse OpenAPI spec: %v", err)
 	}
@@ -91,6 +94,7 @@ func parseFlags() *Config {
 	config := &Config{}
 
 	flag.StringVar(&config.SpecFile, "spec", "openapi.json", "Path to OpenAPI specification file")
+	flag.StringVar(&config.PreviewSpec, "preview-spec", "", "Path to the OpenAPI specification file of the preview operations, none when empty")
 	flag.StringVar(&config.OutputFile, "output", "../../builder.go", "Output file for generated builder")
 	flag.StringVar(&config.PackageName, "package", "sdk", "Go package name")
 	flag.Parse()
@@ -98,12 +102,16 @@ func parseFlags() *Config {
 	return config
 }
 
-func parseOpenAPISpec(specFile string) (*openapi31.Spec, error) {
-	document, report, err := spec.Load(specFile)
+func parseOpenAPISpec(specFile, previewSpecFile string) (*openapi31.Spec, error) {
+	var previews []string
+	if previewSpecFile != "" {
+		previews = append(previews, previewSpecFile)
+	}
+	document, report, err := spec.Load(specFile, previews...)
 	if err != nil {
 		return nil, err
 	}
-	log.Printf("Loaded %s: %s", specFile, report)
+	log.Printf("Loaded %s: %s", strings.Join(append([]string{specFile}, previews...), " and "), report)
 	return document, nil
 }
 
@@ -187,12 +195,16 @@ func extractOperations(spec *openapi31.Spec) []BuilderOperation {
 				}
 			}
 
+			description := ""
+			if op.Description != nil {
+				description = *op.Description
+			}
+			previewNotice := ""
+			if preview.Marked(op.MapOfAnything) {
+				description, previewNotice = preview.Split(description)
+			}
 			notice := ""
 			if op.Deprecated != nil && *op.Deprecated {
-				description := ""
-				if op.Description != nil {
-					description = *op.Description
-				}
 				_, notice = deprecation.Split(description)
 			}
 
@@ -206,6 +218,7 @@ func extractOperations(spec *openapi31.Spec) []BuilderOperation {
 				RequestBody: !body.IsNone(),
 				Body:        body,
 				Response:    response,
+				Preview:     previewNotice,
 				Deprecated:  notice,
 			})
 		}
@@ -513,7 +526,13 @@ func generateBuilderNodes(f *File, node *BuilderNode, prefix string, parentField
 		returnType := Qual("go.clever-cloud.dev/client", "Response").Types(op.Response.Code(inline))
 
 		// Add method to interface. Callers reach an operation through it, so the notice of a
-		// deprecated one is written here as well as on the implementation.
+		// preview or deprecated one is written here as well as on the implementation.
+		if op.Preview != "" {
+			interfaceMethods = append(interfaceMethods, Comment(op.Preview))
+		}
+		if op.Preview != "" && op.Deprecated != "" {
+			interfaceMethods = append(interfaceMethods, Comment(""))
+		}
 		if op.Deprecated != "" {
 			interfaceMethods = append(interfaceMethods, Comment(op.Deprecated))
 		}
@@ -617,6 +636,10 @@ func generateBuilderNodes(f *File, node *BuilderNode, prefix string, parentField
 		returnType := Qual("go.clever-cloud.dev/client", "Response").Types(op.Response.Code(inline))
 
 		f.Comment(fmt.Sprintf("%s calls %s.%s", op.Name, op.Package, op.Name))
+		if op.Preview != "" {
+			f.Comment("")
+			f.Comment(op.Preview)
+		}
 		if op.Deprecated != "" {
 			f.Comment("")
 			f.Comment(op.Deprecated)

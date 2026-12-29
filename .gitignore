@@ -5,3 +5,4 @@ builder.go.unformatted
 
 # Downloaded by `make build` in gen/
 gen/openapi.json
+gen/preview-openapi.json

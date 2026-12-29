@@ -5,6 +5,8 @@ package models
 import "time"
 
 // MateriaTsQuotaUsage The usage of one quota.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsQuotaUsage struct {
 	Limit      int        `json:"limit"`                // The add-on's quota.
 	MeasuredAt *time.Time `json:"measuredAt,omitempty"` // When `used` was measured; `null` with it.

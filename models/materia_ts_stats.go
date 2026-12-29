@@ -5,6 +5,8 @@ package models
 import "time"
 
 // MateriaTsStats The statistics of a Materia TS add-on over a window.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsStats struct {
 	Interval string                `json:"interval"` // The step, an ISO 8601 duration.
 	Points   []MateriaTsStatsPoint `json:"points"`   // One entry per step of the window, oldest first.

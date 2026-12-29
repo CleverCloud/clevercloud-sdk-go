@@ -15,7 +15,9 @@ import (
 /*
 GetMateriaTsToken Get a Materia TS token
 
-Preview: this operation may still change, breaking changes included, before it becomes generally available. Reads one token of the add-on, managed or created by its customer, whatever its `status`, its value (`token`) included. Answers 404 for an unknown token or one of another add-on, and for an unknown add-on, one being deleted or one of another tenant. A token's `status` is computed when read: `EXPIRED` once `expiresAt` is past, else `REVOKED` once `revokedAt` is set, else `ACTIVE`. Accepted credential: an OAuth1 token holding `manage_organisations_services` of a user who owns the add-on (their personal space) or is `ADMIN`, `MANAGER` or `DEVELOPER` of its organisation. An `ACCOUNTING` member gets 403 (`clever.core.forbidden`), as does a token without that right (`clever.materiats.access.missing-right`); a user of another organisation gets 404, as for an unknown add-on. The platform's add-on broker credential is not accepted.
+Preview: this operation may still change, breaking changes included, before it becomes generally available.
+
+Reads one token of the add-on, managed or created by its customer, whatever its `status`, its value (`token`) included. Answers 404 for an unknown token or one of another add-on, and for an unknown add-on, one being deleted or one of another tenant. A token's `status` is computed when read: `EXPIRED` once `expiresAt` is past, else `REVOKED` once `revokedAt` is set, else `ACTIVE`. Accepted credential: an OAuth1 token holding `manage_organisations_services` of a user who owns the add-on (their personal space) or is `ADMIN`, `MANAGER` or `DEVELOPER` of its organisation. An `ACCOUNTING` member gets 403 (`clever.core.forbidden`), as does a token without that right (`clever.materiats.access.missing-right`); a user of another organisation gets 404, as for an unknown add-on. The platform's add-on broker credential is not accepted.
 
 Parameters:
   - ctx: context for the request

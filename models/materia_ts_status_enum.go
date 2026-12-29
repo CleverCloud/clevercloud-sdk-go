@@ -3,6 +3,8 @@
 package models
 
 // MateriaTsStatus represents Lifecycle status of a Materia TS add-on: `PROVISIONING`, `ACTIVE`, `TO_DELETE` once its deletion ...
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsStatus string
 
 const (

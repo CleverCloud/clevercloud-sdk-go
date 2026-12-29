@@ -3,6 +3,8 @@
 package models
 
 // TSPlan represents Plan of a Materia TS add-on: `BETA` or `BASE`.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type TSPlan string
 
 const (

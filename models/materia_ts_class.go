@@ -3,6 +3,8 @@
 package models
 
 // MateriaTsClass A class of series of a Materia TS add-on and its number of series.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsClass struct {
 	Class       string `json:"class"`       // The class name.
 	SeriesCount int    `json:"seriesCount"` // Number of series of the class the selector matches, an exact count, never an estimate: the walk c...

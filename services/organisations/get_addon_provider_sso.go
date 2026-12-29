@@ -14,7 +14,7 @@ import (
 /*
 GetAddonProviderSso Get the SSO data of an add-on provider
 
-Returns the URL of the provider statistics dashboard and a macaroon, signed with the provider's password and valid for 15 minutes, to sign in to it. Requires the `ADMIN` role. Also callable by platform services with administrative rights.
+Returns the URL of the provider statistics dashboard and a macaroon, signed with the provider's password and valid for 15 minutes, to sign in to it. Requires the `ADMIN` role. Also callable by platform services with administrative rights. A service token is refused.
 
 Parameters:
   - ctx: context for the request

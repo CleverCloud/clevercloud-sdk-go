@@ -14,7 +14,7 @@ import (
 /*
 GetApplicationAddonEnvironment List the environment variables of the linked add-ons
 
-Returns, for each add-on linked to an organisation's application, the environment variables it provides to the application. Requires the ADMIN, MANAGER or DEVELOPER role in the organisation; also callable by the platform administration service.
+Returns, for each add-on linked to an organisation's application, the environment variables it provides to the application. Requires the ADMIN, MANAGER or DEVELOPER role in the organisation; also callable by the platform administration service. A service token is refused: add-on credentials outlive the token that read them.
 
 Parameters:
   - ctx: context for the request

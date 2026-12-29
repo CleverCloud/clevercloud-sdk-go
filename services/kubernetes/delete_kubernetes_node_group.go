@@ -14,7 +14,7 @@ import (
 /*
 DeleteKubernetesNodeGroup Delete a node group
 
-Marks the node group for deletion and returns it with the `TERMINATING` status; its nodes are drained and removed asynchronously. 409 when the cluster is not active. Organisation members need the ADMIN, MANAGER or DEVELOPER role. The cluster's node-group operator may also call it with its biscuit, scoped to this cluster.
+Marks the node group for deletion and returns it with the `TERMINATING` status; its nodes are drained and removed asynchronously. 409 when the cluster is not active. Organisation members need the ADMIN, MANAGER or DEVELOPER role. The cluster's node-group operator may also call it with its biscuit, scoped to this cluster, until the cluster's deletion has completed (status `DELETED`); it then gets a 404.
 
 Parameters:
   - ctx: context for the request

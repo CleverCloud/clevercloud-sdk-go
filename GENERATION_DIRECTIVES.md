@@ -182,15 +182,33 @@ var (
 5. **Construire les builders** depuis l'analyse des paths
 6. **Générer les options** pour les query parameters
 
+## Opérations en preview
+
+L'API publie les opérations en preview dans un document à part : elles sont opérées normalement
+mais peuvent changer ou disparaître sans préavis. `gen/internal/spec` fusionne ce document dans
+le document stable et marque ce qui en vient ; `gen/internal/preview` fournit la mention, que
+les trois générateurs écrivent dans le commentaire de documentation :
+
+- **Opération** (fonction du service, méthode du builder) : un paragraphe `Preview: …` juste
+  après le résumé, repris de la première phrase de la description du document.
+- **Type** défini uniquement par le document preview : un paragraphe `Preview: …` à la fin du
+  commentaire du type. Un schéma présent dans les deux documents est stable.
+
+La fusion échoue si une opération est dans les deux documents ou si un schéma ou un paramètre
+partagé y diffère. La version d'API envoyée reste celle du document stable.
+
 ## Commandes de Génération
 
 ```bash
-# Le document source est le document OpenAPI public servi par l'API Clever Cloud
-# (https://api.clever-cloud.com/openapi.json). `make build` le télécharge dans gen/openapi.json ;
-# OPENAPI=<fichier> pour en utiliser une autre copie, `make fetch-openapi` pour le rafraîchir.
+# Les documents sources sont les deux documents OpenAPI publics servis par l'API Clever Cloud :
+# les opérations stables (https://api.clever-cloud.com/openapi.json) et celles en preview
+# (https://api.clever-cloud.com/preview-openapi.json). `make build` les télécharge dans
+# gen/openapi.json et gen/preview-openapi.json ; OPENAPI=<fichier> et PREVIEW_OPENAPI=<fichier>
+# pour en utiliser d'autres copies, `make fetch-openapi` pour rafraîchir les deux.
 cd gen
 make build                                   # téléchargement + clean + models + services + builder
-make build OPENAPI=/chemin/vers/openapi.json
+make build OPENAPI=/chemin/vers/openapi.json PREVIEW_OPENAPI=/chemin/vers/preview-openapi.json
+make build PREVIEW_OPENAPI=                  # les opérations stables seules
 make check                                   # les générateurs et le SDK compilent
 make test-generators                         # tests de gen/internal (normalisation, nommage, types)
 

@@ -6,6 +6,8 @@ import "encoding/json"
 
 // MateriaTsTokenList A list: an array of every selected entry, or, with `paginate=1`, one page of entries with the cur...
 // Tagged union - can hold one of: []MateriaTsToken, PageMateriatstoken
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsTokenList struct {
 	raw json.RawMessage
 }
