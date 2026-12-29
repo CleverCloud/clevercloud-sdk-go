@@ -2,7 +2,12 @@
 // normalises it into what the generators can consume: one operation per route,
 // a unique operation id on each, a service on each, every `$ref` resolved.
 //
-// The public document already satisfies all of that. The rules are kept as a
+// The API publishes two documents: the stable operations, and the ones in
+// preview, which may change or disappear without notice. Load merges the second
+// into the first and marks what came from it, so the generators can say so in the
+// doc comments they write.
+//
+// The public documents already satisfy all of that. The rules are kept as a
 // guard: a route published under two spellings of a path parameter, an operation
 // id used twice or a `$ref` to a missing schema would otherwise make each
 // generator fail in its own way. Every rule lives here, applied once, and each
@@ -15,6 +20,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"sort"
 	"strings"
@@ -23,6 +29,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"go.clever-cloud.dev/sdk/internal/naming"
+	"go.clever-cloud.dev/sdk/internal/preview"
 )
 
 // Methods is the order operations are visited in, so every run and every
@@ -48,21 +55,139 @@ type Report struct {
 	Inlined int
 	// Operations left after normalisation.
 	Kept int
+	// Operations left that come from a preview document.
+	Preview int
 }
 
 // String is the one-line summary a generator logs.
 func (r Report) String() string {
-	return fmt.Sprintf("%d operations: kept %d, dropped %d with dangling $ref and %d twin spellings, renamed %d duplicate ids, derived x-service for %d, declared %d missing path parameters, inlined %d shared parameters",
-		r.Operations, r.Kept, r.Dangling, r.Twins, r.Renamed, r.Tagged, r.Declared, r.Inlined)
+	return fmt.Sprintf("%d operations: kept %d, dropped %d with dangling $ref and %d twin spellings, renamed %d duplicate ids, derived x-service for %d, declared %d missing path parameters, inlined %d shared parameters; %d of the kept ones are in preview",
+		r.Operations, r.Kept, r.Dangling, r.Twins, r.Renamed, r.Tagged, r.Declared, r.Inlined, r.Preview)
 }
 
-// Load reads the document at path and normalises it.
-func Load(path string) (*openapi31.Spec, Report, error) {
+// Load reads the document at path, merges into it the preview documents, if any,
+// and normalises the result. The document at path is the stable one: its `info`,
+// and so the API version the SDK sends, are the ones kept.
+func Load(path string, previews ...string) (*openapi31.Spec, Report, error) {
 	spec, err := Parse(path)
 	if err != nil {
 		return nil, Report{}, err
 	}
+	for _, previewPath := range previews {
+		document, err := Parse(previewPath)
+		if err != nil {
+			return nil, Report{}, fmt.Errorf("preview document %s: %w", previewPath, err)
+		}
+		if err := MergePreview(spec, document); err != nil {
+			return nil, Report{}, fmt.Errorf("merge preview document %s: %w", previewPath, err)
+		}
+	}
 	return spec, Normalize(spec), nil
+}
+
+// MergePreview adds to spec the operations and components of a preview document.
+// Every operation it brings is marked with preview.Extension, and so is every
+// schema spec did not define: only preview operations can reference those.
+//
+// An operation is in one document, and a component the two share is the same in
+// both. Anything else is an error rather than a choice made here: which of two
+// definitions of a route or of a model is the right one is not something the
+// generator can tell.
+func MergePreview(spec, document *openapi31.Spec) error {
+	if document.Paths != nil {
+		if spec.Paths == nil {
+			spec.Paths = &openapi31.Paths{}
+		}
+		if spec.Paths.MapOfPathItemValues == nil {
+			spec.Paths.MapOfPathItemValues = map[string]openapi31.PathItem{}
+		}
+		for _, op := range collect(document) {
+			if op.Op.MapOfAnything == nil {
+				op.Op.MapOfAnything = map[string]interface{}{}
+			}
+			op.Op.MapOfAnything[preview.Extension] = true
+		}
+		for path, item := range document.Paths.MapOfPathItemValues {
+			stable, shared := spec.Paths.MapOfPathItemValues[path]
+			if !shared {
+				spec.Paths.MapOfPathItemValues[path] = item
+				continue
+			}
+			if len(item.Parameters) > 0 || len(stable.Parameters) > 0 {
+				return fmt.Errorf("%s is in both documents and declares parameters for all its methods: they cannot be told apart once merged", path)
+			}
+			for _, method := range Methods {
+				op := byMethod(&item, method)
+				if op == nil {
+					continue
+				}
+				if byMethod(&stable, method) != nil {
+					return fmt.Errorf("%s %s is in both documents", method, path)
+				}
+				setMethod(&stable, method, op)
+			}
+			spec.Paths.MapOfPathItemValues[path] = stable
+		}
+	}
+
+	if document.Components == nil {
+		return nil
+	}
+	if spec.Components == nil {
+		spec.Components = &openapi31.Components{}
+	}
+	for name, schema := range document.Components.Schemas {
+		if stable, shared := spec.Components.Schemas[name]; shared {
+			if !reflect.DeepEqual(stable, schema) {
+				return fmt.Errorf("schema %s differs between the two documents", name)
+			}
+			continue
+		}
+		if spec.Components.Schemas == nil {
+			spec.Components.Schemas = map[string]map[string]interface{}{}
+		}
+		if schema == nil {
+			schema = map[string]interface{}{}
+		}
+		schema[preview.Extension] = true
+		spec.Components.Schemas[name] = schema
+	}
+	for name, parameter := range document.Components.Parameters {
+		if stable, shared := spec.Components.Parameters[name]; shared {
+			if !sameJSON(stable, parameter) {
+				return fmt.Errorf("parameter %s differs between the two documents", name)
+			}
+			continue
+		}
+		if spec.Components.Parameters == nil {
+			spec.Components.Parameters = map[string]openapi31.ParameterOrReference{}
+		}
+		spec.Components.Parameters[name] = parameter
+	}
+	for name, scheme := range document.Components.SecuritySchemes {
+		if _, shared := spec.Components.SecuritySchemes[name]; shared {
+			continue
+		}
+		if spec.Components.SecuritySchemes == nil {
+			spec.Components.SecuritySchemes = map[string]openapi31.SecuritySchemeOrReference{}
+		}
+		spec.Components.SecuritySchemes[name] = scheme
+	}
+	return nil
+}
+
+// sameJSON compares two values by what they serialise to.
+func sameJSON(a, b any) bool {
+	left, errLeft := json.Marshal(a)
+	right, errRight := json.Marshal(b)
+	if errLeft != nil || errRight != nil {
+		return false
+	}
+	var x, y any
+	if json.Unmarshal(left, &x) != nil || json.Unmarshal(right, &y) != nil {
+		return false
+	}
+	return reflect.DeepEqual(x, y)
 }
 
 // Parse reads a JSON or YAML document, picking the format from the extension
@@ -135,6 +260,11 @@ func Normalize(spec *openapi31.Spec) Report {
 	assignServices(kept, &report)
 	declarePathParameters(kept, &report)
 	report.Kept = len(kept)
+	for _, op := range kept {
+		if preview.Marked(op.Op.MapOfAnything) {
+			report.Preview++
+		}
+	}
 	return report
 }
 
@@ -174,22 +304,26 @@ func byMethod(item *openapi31.PathItem, method string) *openapi31.Operation {
 	return nil
 }
 
+func setMethod(item *openapi31.PathItem, method string, op *openapi31.Operation) {
+	switch method {
+	case "DELETE":
+		item.Delete = op
+	case "GET":
+		item.Get = op
+	case "PATCH":
+		item.Patch = op
+	case "POST":
+		item.Post = op
+	case "PUT":
+		item.Put = op
+	}
+}
+
 // drop removes an operation from the document, and the path item with it when
 // no method is left.
 func drop(spec *openapi31.Spec, op operation) {
 	item := spec.Paths.MapOfPathItemValues[op.Path]
-	switch op.Method {
-	case "DELETE":
-		item.Delete = nil
-	case "GET":
-		item.Get = nil
-	case "PATCH":
-		item.Patch = nil
-	case "POST":
-		item.Post = nil
-	case "PUT":
-		item.Put = nil
-	}
+	setMethod(&item, op.Method, nil)
 	if item.Get == nil && item.Put == nil && item.Post == nil && item.Delete == nil && item.Patch == nil {
 		delete(spec.Paths.MapOfPathItemValues, op.Path)
 		return
@@ -264,9 +398,9 @@ func template(path string) string {
 // foldTwins keeps one operation per (method, template). Two paths that differ
 // only by the name of a parameter are one route — the server does not see the
 // name — and a document that carries both is a document that kept the old
-// spelling when the parameter was renamed. The kept one is, in order, the one
-// that declares an `x-service`, the one that has tags, the one whose path sorts
-// first.
+// spelling when the parameter was renamed. The kept one is, in order, the
+// stable one over the one in preview, the one that declares an `x-service`, the
+// one that has tags, the one whose path sorts first.
 func foldTwins(spec *openapi31.Spec, ops []operation, report *Report) []operation {
 	type key struct{ method, template string }
 	groups := map[key][]operation{}
@@ -287,6 +421,9 @@ func foldTwins(spec *openapi31.Spec, ops []operation, report *Report) []operatio
 		}
 		sort.SliceStable(group, func(i, j int) bool {
 			a, b := group[i], group[j]
+			if preview.Marked(a.Op.MapOfAnything) != preview.Marked(b.Op.MapOfAnything) {
+				return !preview.Marked(a.Op.MapOfAnything)
+			}
 			if (extension(a.Op, "x-service") != "") != (extension(b.Op, "x-service") != "") {
 				return extension(a.Op, "x-service") != ""
 			}

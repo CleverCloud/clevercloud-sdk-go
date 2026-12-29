@@ -5,6 +5,8 @@ package models
 import "time"
 
 // MateriaTsToken A Warp 10 token of a Materia TS add-on: the add-on's managed pair, or a token its customer created.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsToken struct {
 	CreatedAt   *time.Time           `json:"createdAt,omitempty"`   // Creation date; `null` for a managed token whose date is unknown.
 	Description *string              `json:"description,omitempty"` // The description given at creation; `null` when none was, and for a managed token.

@@ -3,6 +3,8 @@
 package models
 
 // MateriaTsLabel A label of a class of series and its most frequent values.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsLabel struct {
 	DistinctValues int      `json:"distinctValues"` // Number of distinct values of the label among the series counted, exact; a lower bound for the cla...
 	Name           string   `json:"name"`           // The label name.

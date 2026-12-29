@@ -132,7 +132,9 @@ client.New(client.WithOAuth1Config(consumerKey, consumerSecret, token, tokenSecr
 
 ## Code Generation
 
-This SDK is generated from the Clever Cloud OpenAPI specification. See `gen/` directory for generators.
+This SDK is generated from the two OpenAPI documents the Clever Cloud API publishes: the stable operations and the ones in preview. See `gen/` directory for generators.
+
+An operation in preview, and a type only such operations use, carry a `Preview:` paragraph in their doc comment: they may change or disappear without notice, breaking changes included.
 
 ```bash
 cd gen

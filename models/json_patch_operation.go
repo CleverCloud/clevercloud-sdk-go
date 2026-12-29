@@ -3,6 +3,8 @@
 package models
 
 // JsonPatchOperation One RFC 6902 operation. `value` is required by `add`, `replace` and `test`; `from` by `move` and ...
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type JsonPatchOperation struct {
 	From  *string     `json:"from,omitempty"` // JSON Pointer to the source field of a `move` or `copy`.
 	Op    JsonPatchOp `json:"op"`

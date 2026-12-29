@@ -3,6 +3,8 @@
 package models
 
 // MateriaTsPeriodBounds The shortest and longest duration a creation option accepts, and the duration applied when it is ...
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsPeriodBounds struct {
 	Default string `json:"default"` // The duration applied when the option is left empty.
 	Max     string `json:"max"`     // The longest accepted duration.

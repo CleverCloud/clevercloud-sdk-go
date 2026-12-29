@@ -5,6 +5,8 @@ package models
 import "time"
 
 // MateriaTsStatsPoint The values of one step. A value is `null` when the step has no reading.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsStatsPoint struct {
 	At            time.Time `json:"at"`                      // Start of the step.
 	FetchedBytes  *int      `json:"fetchedBytes,omitempty"`  // Bytes of values read during the step.

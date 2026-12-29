@@ -14,7 +14,7 @@ import (
 /*
 GetKubernetesNodeGroup Get a node group
 
-Returns the node group; a failed one carries `failure`, the latest failure cause and the nodes a worker roll could not drain. 404 when the cluster or the node group does not exist. Callable by any member of the organisation with a role other than `NONE`, when the organisation has access to Kubernetes; an OAuth1 token must also grant access to organisations. The cluster's node-group operator may also call it with its biscuit, scoped to this cluster.
+Returns the node group; a failed one carries `failure`, the latest failure cause and the nodes a worker roll could not drain. 404 when the cluster or the node group does not exist. Callable by any member of the organisation with a role other than `NONE`, when the organisation has access to Kubernetes; an OAuth1 token must also grant access to organisations. The cluster's node-group operator may also call it with its biscuit, scoped to this cluster, until the cluster's deletion has completed (status `DELETED`); it then gets a 404.
 
 Parameters:
   - ctx: context for the request

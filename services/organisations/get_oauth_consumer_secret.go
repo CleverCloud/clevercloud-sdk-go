@@ -14,7 +14,7 @@ import (
 /*
 GetOauthConsumerSecret Get the secret of an OAuth consumer
 
-Returns the secret of the organisation's OAuth1 consumer. Requires the `manage_organisations_services` OAuth right and the `ADMIN` role. Also callable by platform services with administrative rights.
+Returns the secret of the organisation's OAuth1 consumer. Requires the `manage_organisations_services` OAuth right and the `ADMIN` role. A service token is refused: a consumer secret outlives the token that read or minted it. Also callable by platform services with administrative rights.
 
 Parameters:
   - ctx: context for the request

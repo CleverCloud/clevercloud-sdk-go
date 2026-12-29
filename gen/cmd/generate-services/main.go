@@ -17,6 +17,7 @@ import (
 	"go.clever-cloud.dev/sdk/internal/deprecation"
 	"go.clever-cloud.dev/sdk/internal/gotype"
 	"go.clever-cloud.dev/sdk/internal/naming"
+	"go.clever-cloud.dev/sdk/internal/preview"
 	"go.clever-cloud.dev/sdk/internal/spec"
 )
 
@@ -33,6 +34,7 @@ type ServiceOperation struct {
 	Method         string
 	Summary        string
 	Description    string
+	Preview        string // If set, the "Preview: ..." notice of an operation the API publishes as a preview
 	Deprecated     string // If set, the "Deprecated: ..." notice of an operation the document deprecates
 	PathParams     []ServiceParam
 	QueryParams    []ServiceParam
@@ -65,6 +67,7 @@ type ServiceParam struct {
 func main() {
 	var (
 		specFile         = flag.String("spec", "openapi.json", "Path to OpenAPI specification file")
+		previewSpecFile  = flag.String("preview-spec", "", "Path to the OpenAPI specification file of the preview operations, none when empty")
 		outputDir        = flag.String("output", "services", "Output directory for generated services")
 		apiVersionOutput = flag.String("api-version-output", "", "File holding the API version constants (internal/apiversion), not written when empty")
 	)
@@ -74,11 +77,15 @@ func main() {
 		log.Fatal("Please provide -spec flag with path to OpenAPI specification")
 	}
 
-	document, report, err := spec.Load(*specFile)
+	var previews []string
+	if *previewSpecFile != "" {
+		previews = append(previews, *previewSpecFile)
+	}
+	document, report, err := spec.Load(*specFile, previews...)
 	if err != nil {
 		log.Fatalf("Failed to load spec: %v", err)
 	}
-	log.Printf("Loaded %s: %s", *specFile, report)
+	log.Printf("Loaded %s: %s", strings.Join(append([]string{*specFile}, previews...), " and "), report)
 
 	// Process operations
 	operations := extractOperations(*document)
@@ -207,6 +214,10 @@ func extractOperationsFromPath(path string, pathItem openapi31.PathItem) []Servi
 			description = *operation.Description
 		}
 
+		previewNotice := ""
+		if preview.Marked(operation.MapOfAnything) {
+			description, previewNotice = preview.Split(description)
+		}
 		notice := ""
 		if operation.Deprecated != nil && *operation.Deprecated {
 			description, notice = deprecation.Split(description)
@@ -219,6 +230,7 @@ func extractOperationsFromPath(path string, pathItem openapi31.PathItem) []Servi
 			Method:        method,
 			Summary:       summary,
 			Description:   description,
+			Preview:       previewNotice,
 			Deprecated:    notice,
 			TraceSpanName: operationID,
 		}
@@ -346,6 +358,11 @@ func generateOperationFile(packageDir, fileName string, op ServiceOperation) err
 
 	// Build function comment
 	commentLines := []string{op.FunctionName + " " + sanitizeComment(op.Summary)}
+	// Before the description: it runs to a dozen lines, and what a caller must know first
+	// is that the operation may change under them.
+	if op.Preview != "" {
+		commentLines = append(commentLines, "", sanitizeComment(op.Preview))
+	}
 	if op.Description != "" {
 		commentLines = append(commentLines, "", sanitizeComment(op.Description))
 	}

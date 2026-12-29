@@ -3,6 +3,8 @@
 package models
 
 // PageMateriatstoken A cursor page: the items, plus the cursor to fetch the next page, `null` on the last one.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type PageMateriatstoken struct {
 	Items      []map[string]any `json:"items"`      // The page's items, at most the requested limit of them.
 	NextCursor string           `json:"nextCursor"` // Opaque cursor for the next page; `null` when this is the last page.

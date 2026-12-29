@@ -8,6 +8,8 @@ import (
 	"testing"
 
 	"github.com/swaggest/openapi-go/openapi31"
+
+	"go.clever-cloud.dev/sdk/internal/preview"
 )
 
 // load parses a document given as JSON and normalises it.
@@ -196,5 +198,95 @@ func TestSharedParametersAreInlined(t *testing.T) {
 	// The component itself is left as it is: inlining copies it.
 	if spec.Components.Parameters["TenantId"].Parameter.Description == nil || *spec.Components.Parameters["TenantId"].Parameter.Description != "The tenant" {
 		t.Error("the shared parameter was changed")
+	}
+}
+
+// loadWithPreview writes a stable and a preview document and loads them together.
+func loadWithPreview(t *testing.T, stable, previewDocument string) (*openapi31.Spec, Report, error) {
+	t.Helper()
+	dir := t.TempDir()
+	paths := []string{filepath.Join(dir, "spec.json"), filepath.Join(dir, "preview.json")}
+	for i, document := range []string{stable, previewDocument} {
+		document = `{"openapi":"3.1.0","info":{"title":"test","version":"` + []string{"2026-01-01", "2026-02-02"}[i] + `"},` + strings.TrimPrefix(strings.TrimSpace(document), "{")
+		if err := os.WriteFile(paths[i], []byte(document), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return Load(paths[0], paths[1])
+}
+
+func TestPreviewDocumentIsMergedAndMarked(t *testing.T) {
+	spec, report, err := loadWithPreview(t, `{"paths":{
+		"/v4/things": {"get": {"operationId": "listThings", "x-service": "things", "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Shared"}}}}}}}
+	}, "components": {"schemas": {"Shared": {"type": "object"}}}}`, `{"paths":{
+		"/v4/things": {"post": {"operationId": "createThing", "x-service": "things", "requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/WannabeThing"}}}}}},
+		"/tenants/{id}/gadgets": {"get": {"operationId": "listGadgets", "x-service": "gadgets", "parameters": [{"$ref": "#/components/parameters/TenantId"}], "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Shared"}}}}}}}
+	}, "components": {
+		"schemas": {"Shared": {"type": "object"}, "WannabeThing": {"type": "object"}},
+		"parameters": {"TenantId": {"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}}
+	}}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.Kept != 3 || report.Preview != 2 || report.Dangling != 0 || report.Inlined != 1 {
+		t.Fatalf("report = %+v", report)
+	}
+	things := spec.Paths.MapOfPathItemValues["/v4/things"]
+	if preview.Marked(things.Get.MapOfAnything) {
+		t.Error("the stable operation is marked as a preview")
+	}
+	if things.Post == nil || !preview.Marked(things.Post.MapOfAnything) {
+		t.Error("the preview operation on a path of the stable document is missing or not marked")
+	}
+	if gadgets := spec.Paths.MapOfPathItemValues["/tenants/{id}/gadgets"]; gadgets.Get == nil || !preview.Marked(gadgets.Get.MapOfAnything) {
+		t.Error("the preview operation on a path of its own is missing or not marked")
+	}
+	if preview.Marked(spec.Components.Schemas["Shared"]) {
+		t.Error("a schema of the stable document is marked as a preview")
+	}
+	if !preview.Marked(spec.Components.Schemas["WannabeThing"]) {
+		t.Error("a schema only the preview document defines is not marked")
+	}
+	if spec.Info.Version != "2026-01-01" {
+		t.Errorf("info.version = %q, want the stable document's", spec.Info.Version)
+	}
+}
+
+func TestPreviewDocumentConflictsAreRefused(t *testing.T) {
+	cases := map[string][2]string{
+		"an operation in both documents": {
+			`{"paths":{"/v4/things": {"get": {"operationId": "listThings"}}}}`,
+			`{"paths":{"/v4/things": {"get": {"operationId": "listThingsPreview"}}}}`,
+		},
+		"a schema that differs": {
+			`{"paths":{}, "components": {"schemas": {"Thing": {"type": "object"}}}}`,
+			`{"paths":{}, "components": {"schemas": {"Thing": {"type": "string"}}}}`,
+		},
+		"a parameter that differs": {
+			`{"paths":{}, "components": {"parameters": {"TenantId": {"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}}}}`,
+			`{"paths":{}, "components": {"parameters": {"TenantId": {"name": "tenantId", "in": "path", "required": true, "schema": {"type": "string"}}}}}`,
+		},
+	}
+	for name, documents := range cases {
+		t.Run(name, func(t *testing.T) {
+			if _, _, err := loadWithPreview(t, documents[0], documents[1]); err == nil {
+				t.Fatal("the two documents were merged")
+			}
+		})
+	}
+}
+
+func TestStableSpellingWinsOverPreviewTwin(t *testing.T) {
+	spec, report, err := loadWithPreview(t,
+		`{"paths":{"/v4/things/{thing_id}": {"get": {"operationId": "getThing"}}}}`,
+		`{"paths":{"/v4/things/{thingId}": {"get": {"operationId": "getThingPreview", "x-service": "things"}}}}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.Twins != 1 || report.Preview != 0 {
+		t.Fatalf("report = %+v", report)
+	}
+	if _, kept := spec.Paths.MapOfPathItemValues["/v4/things/{thing_id}"]; !kept {
+		t.Error("the stable spelling was dropped for the preview one")
 	}
 }

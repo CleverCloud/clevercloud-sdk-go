@@ -14,7 +14,7 @@ import (
 /*
 ListBackups List the backups of an add-on
 
-Returns the backups of a database add-on, each with a signed URL to download its archive, or the snapshots of an Elasticsearch add-on, each with the commands to restore or delete it. Requires the `manage_organisations_services` right and, in an organisation, the ADMIN, MANAGER or DEVELOPER role; a caller without them is refused with 401, not 403. Also callable by platform services.
+Returns the backups of a database add-on, each with a signed URL to download its archive, or the snapshots of an Elasticsearch add-on, each with the commands to restore or delete it. Requires the `manage_organisations_services` right and, in an organisation, the ADMIN, MANAGER or DEVELOPER role; a caller without them is refused with 401, not 403. The owner must be active: while it is suspended, for an unpaid invoice for instance, the answer is 403. Also callable by platform services.
 
 Parameters:
   - ctx: context for the request

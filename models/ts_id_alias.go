@@ -3,4 +3,6 @@
 package models
 
 // TsId Prefixed identifier with 'ts' prefix
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type TsId = string

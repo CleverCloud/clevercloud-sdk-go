@@ -14,7 +14,7 @@ import (
 /*
 CreateKubernetesNodeGroup Create a node group
 
-Creates a node group in the cluster and deploys it asynchronously; 409 when another node group of the cluster holds the name, 412 when the organisation's Kubernetes quota or the cluster's own `quota` would be exceeded, or when the cluster already holds 256 node groups. Organisation members need the ADMIN, MANAGER or DEVELOPER role. The cluster's node-group operator may also call it with its biscuit, scoped to this cluster.
+Creates a node group in the cluster and deploys it asynchronously; 409 when another node group of the cluster holds the name, 412 when the organisation's Kubernetes quota or the cluster's own `quota` would be exceeded, or when the cluster already holds 256 node groups. Organisation members need the ADMIN, MANAGER or DEVELOPER role. The cluster's node-group operator may also call it with its biscuit, scoped to this cluster, until the cluster's deletion has completed (status `DELETED`); it then gets a 404. Members and the operator alike get a 403, whatever the cluster's status, when the owner is a user (`user_…`) who may not hold personal resources.
 
 Parameters:
   - ctx: context for the request

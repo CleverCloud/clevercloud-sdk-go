@@ -3,4 +3,6 @@
 package models
 
 // JsonPatch A JSON Patch (RFC 6902): the ordered operations of one `PATCH` body.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type JsonPatch = []JsonPatchOperation

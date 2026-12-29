@@ -14,7 +14,7 @@ import (
 /*
 UpdateOauthConsumer Update an OAuth consumer
 
-Updates the consumer's name, description, URLs, picture and rights, and returns it; 404 when the organisation has no consumer with this key. Requires the `manage_organisations_services` OAuth right and the `ADMIN` role. Also callable by platform services with administrative rights.
+Updates the consumer's name, description, URLs, picture and rights, and returns it; 404 when the organisation has no consumer with this key. Requires the `manage_organisations_services` OAuth right and the `ADMIN` role. A service token is refused: a consumer secret outlives the token that read or minted it. Also callable by platform services with administrative rights.
 
 Parameters:
   - ctx: context for the request

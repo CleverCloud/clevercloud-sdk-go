@@ -5,6 +5,8 @@ package models
 import "time"
 
 // MateriaTsAddon A Materia TS add-on as a platform operator reads it: its identifiers, owner, plan, status, dates,...
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsAddon struct {
 	AddonID            string           `json:"addonId"`            // ID of the add-on in the platform's add-on catalogue, `addon_…`.
 	CreatedAt          time.Time        `json:"createdAt"`          // Creation date (RFC 3339).

@@ -3,6 +3,8 @@
 package models
 
 // MateriaTsTokenKind represents What a Materia TS token may do: `READ` series and their data points, or `WRITE` them.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsTokenKind string
 
 const (

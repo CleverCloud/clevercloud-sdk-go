@@ -3,6 +3,8 @@
 package models
 
 // MateriaTsEndpoint An address clients send data points to or query the series of a Materia TS add-on at.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsEndpoint struct {
 	DocumentationLink string                    `json:"documentationLink"` // The full URL of the user documentation's section on the endpoint.
 	Endpoint          string                    `json:"endpoint"`          // The full URL of the endpoint.

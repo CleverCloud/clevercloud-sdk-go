@@ -6,6 +6,8 @@ import "encoding/json"
 
 // UpdatedMateriaTs The add-on after the change, as the caller reads it: a platform operator gets the add-on with its...
 // Tagged union - can hold one of: TS, MateriaTsAddon
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type UpdatedMateriaTs struct {
 	raw json.RawMessage
 }

@@ -3,6 +3,8 @@
 package models
 
 // MateriaTsEndpointProtocol represents The protocol a Materia TS endpoint speaks.
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsEndpointProtocol string
 
 const (

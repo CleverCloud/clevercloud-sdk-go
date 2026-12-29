@@ -3,6 +3,8 @@
 package models
 
 // MateriaTsOptionBounds The lowest and highest value a creation option accepts, and the value proposed when it is left em...
+//
+// Preview: only preview operations use this type; it may change or disappear without notice, breaking changes included.
 type MateriaTsOptionBounds struct {
 	Default int `json:"default"` // The value proposed when the option is left empty.
 	Max     int `json:"max"`     // The highest accepted value.
